@@ -73,8 +73,8 @@ export const markdownToText = (markdown: string) =>
     markdown
         .replace(/^(import|export)\s.*$/gm, " ")            // mdx imports/exports
         .replace(/<(https?:\/\/[^\s>]+)>/g, "$1")           // autolinks → url
-        .replace(/<[A-Z][^>]*>/g, (tag) =>                  // mdx components → their string props, except ids
-            ` ${[...tag.matchAll(/(\bid\s*[:=]\s*)?"([^"]*)"/g)].map(([, id, value]) => (id ? "" : value)).join(" ")} `)
+        .replace(/<[A-Z][^>]*>/g, (tag) =>                  // mdx components → their string props, except ids and urls
+            ` ${[...tag.matchAll(/(\b(?:id|url)\s*[:=]\s*)?"([^"]*)"/g)].map(([, key, value]) => (key ? "" : value)).join(" ")} `)
         .replace(/<[^>]*>/g, " ")                           // html tags
         .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")          // images and links → their text
         .replace(/^[ \t]*[|:*_-][|:*_ \t-]*$/gm, " ")       // horizontal rules, table delimiter rows
