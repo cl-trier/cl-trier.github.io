@@ -4,7 +4,7 @@ authors:
   - simon-muenker
 venue: "JLCL"
 year: 2025
-link: "https://jlcl.org/article/view/289"
+link: "https://aclanthology.org/2025.jlcl-2.8/"
 project: 2023--twon
 ---
 
