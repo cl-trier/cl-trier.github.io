@@ -130,7 +130,7 @@ In addition to the proposal, please fill in the detailed questionnaire available
 5. Planned timeline (data release, evaluation period, system description papers, reviewing), compatible with the KONVENS 2027 deadlines.
 6. Names, affiliations, short bios, and contact information of all organizers, with one designated contact person.
 
-Proposals should be submitted by Jan. 24 (Sun), 2027. The submission address will be announced on this page.
+Proposals should be submitted by Jan. 24 (Sun), 2027, via email to [konvens@uni-trier.de](mailto:konvens@uni-trier.de).
 
 ### GermEval Tentative Schedule
 
@@ -171,4 +171,4 @@ All deadlines are at 23:59 Central European Time (Europe/Berlin): CET (UTC+01:00
 
 ## Submission
 
-Proposals should be submitted as a single PDF document of at most **2 pages**, formatted with the [ACL style files](https://github.com/acl-org/acl-style-files). References, organizer/presenter bios, lists of potential program committee members and invited speakers, and, for shared task proposals, an appendix with example instances do not count toward the page limit. Details on the submission procedure will be announced on this page.
+Proposals should be submitted as a single PDF document of at most **2 pages**, formatted with the [ACL style files](https://github.com/acl-org/acl-style-files). References, organizer/presenter bios, lists of potential program committee members and invited speakers, and, for shared task proposals, an appendix with example instances do not count toward the page limit. Please submit your proposal via email to [konvens@uni-trier.de](mailto:konvens@uni-trier.de).

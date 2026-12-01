@@ -21,6 +21,8 @@ Linguistic fluency shown by language models does not equal ecological validity. 
 
 Beyond attributing synthetic texts, contemporary research describes how models compress dialects, sociolects, minority perspectives, and smaller language communities into a fluent but homogeneous default. That default becomes training data and reference material, and recursive training on model output measurably reduces lexical, syntactic, and semantic diversity and erases the tails of the original distribution. Thus, linguistic diversity may narrow in ways that are hard to see and harder to reverse. Orthographic and lexical variation in small, semi-standardised languages is systematic structure rather than noise, and it is precisely this structure that a homogeneous default overwrites. Validation done in English does not carry over to other languages: low-resource languages need dedicated resources and models, and LLMs still struggle with socially loaded discourse in them. This makes our multilingual and linguistically focused community a fitting place for this discussion. And Trier, at the meeting point of German, Luxembourgish, Walloon, and French, is a melting pot for languages and cultures, where language choice itself carries questions of identity and belonging.
 
+Do you have questions, ideas, or suggestions for KONVENS 2027? We would love to hear from you: reach out to us at [konvens@uni-trier.de](mailto:konvens@uni-trier.de).
+
 ---
 
 *more to follow soon. In the meantime, have a look at pictures from 2026:*
