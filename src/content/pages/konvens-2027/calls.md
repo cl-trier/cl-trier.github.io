@@ -6,7 +6,7 @@ metaDescription: "KONVENS 2027 invites proposals for workshops, tutorials, and s
 
 # Call for Workshop, Tutorial, and Shared Task Proposals
 
-KONVENS 2027 invites proposals for **workshops**, **tutorials**, and **shared tasks** to be held at Trier University on Sep. 06 (Mon) and Sep. 07 (Tue), 2027, ahead of the main conference. We welcome proposals from all areas of computational linguistics and natural language processing. Proposals that connect to this year's theme, *Linguistic Diversity in a World of Synthetic Text*, are particularly encouraged.
+KONVENS 2027 invites proposals for **workshops**, **tutorials**, and [**GermEval shared tasks**](#germeval-shared-tasks) to be held at Trier University on Sep. 06 (Mon) and Sep. 07 (Tue), 2027, ahead of the main conference. We welcome proposals from all areas of computational linguistics and natural language processing. Proposals that connect to this year's theme, *Linguistic Diversity in a World of Synthetic Text*, are particularly encouraged.
 
 ## Linguistic Diversity in a World of Synthetic Text
 
@@ -65,31 +65,9 @@ Tutorials offer an introduction to established or emerging methods, resources, o
 
 ---
 
-## Shared Tasks
-
-Shared tasks offer a common evaluation framework for a well-defined research problem and foster comparable results across systems. We particularly welcome tasks involving German and the other languages and varieties of the Greater Region (Saarland, Lorraine, Luxembourg, Rhineland-Palatinate, and Wallonia), as well as tasks related to the conference theme. Shared task organizers are responsible for providing data, evaluation, and baselines, for running the task, for collecting and reviewing system description papers, and for presenting the results at KONVENS 2027 on Sep. 06 (Mon) or Sep. 07 (Tue), 2027.
-
-Shared tasks may likewise publish their system description papers as a volume of the KONVENS 2027 proceedings in the [ACL Anthology](https://aclanthology.org/). Organizers who choose this option agree to the same review and formatting standards as workshops (see [Workshops](#workshops)). As for workshops, we recommend publishing as a [JLCL special issue](https://jlcl.org/about/specialissues) with its own schedule, which will also be archived in the ACL Anthology after the annual alignment. After acceptance, contact the journal to schedule your timeline. Alternatively, shared tasks may remain non-archival.
-
-**Shared task proposals should include:**
-
-1. Title, short name or acronym, and a description of the task, its motivation, and its relation to the KONVENS 2027 theme (if applicable).
-2. Task definition, including subtasks (if any), input and output formats, and example instances (which may be provided in an appendix).
-3. Description of the data: sources, size, languages or varieties, annotation procedure and quality, availability for training and testing, and licensing and ethical considerations.
-4. Evaluation measures and planned baseline systems.
-5. Expected number of participating teams and plans for advertising the task, including how to reach a diverse set of participants.
-6. Planned timeline (data release, evaluation period, system description papers, reviewing), compatible with the KONVENS 2027 deadlines.
-7. Preferred duration (full or half day) of the shared task session.
-8. Whether the system description papers will be published as a KONVENS 2027 volume in the ACL Anthology, as a JLCL special issue, or remain non-archival.
-9. Names, affiliations, short bios, and contact information of all organizers, with one designated contact person.
-
-**Proposing a GermEval shared task?** Please see the [GermEval call below](#germeval-shared-tasks). Its submission guidelines and timeline differ from the ones above.
-
----
-
 ## GermEval Shared Tasks
 
-**Please note: The submission guidelines and timeline for GermEval shared tasks differ from the general call for shared tasks above.** We are now accepting proposals for GermEval 2027 shared tasks. Proposals can be submitted at any time until the proposal deadline on Jan. 24 (Sun), 2027.
+We are now accepting proposals for GermEval 2027 shared tasks. Proposals can be submitted at any time until the proposal deadline on Jan. 24 (Sun), 2027.
 
 GermEval is a series of shared task evaluation campaigns that focus on Natural Language Processing for the German language and has been running since 2014, traditionally co-located with KONVENS. Shared task organizers are responsible for providing data, evaluation, and baselines, for running the task, for collecting and reviewing system description papers, and for presenting the results at KONVENS 2027 on Sep. 06 (Mon) or Sep. 07 (Tue), 2027.
 
@@ -134,7 +112,7 @@ Proposals should be submitted by Jan. 24 (Sun), 2027, via email to [konvens@uni-
 
 ### GermEval Tentative Schedule
 
-While fixing the exact timeline for the shared task is up to the task organizers, we propose the following tentative schedule:
+While fixing the exact timeline for the shared task is up to the task organizers, we propose the following tentative schedule. **Please note:** This schedule is only possible if the system description papers are not published in the KONVENS 2027 proceedings in the [ACL Anthology](https://aclanthology.org/). If you aim to publish there, please follow the main conference deadlines listed under [Dates & Deadlines](/konvens-2027/dates).
 
 | GermEval Shared Tasks | Dates |
 | :--- | :--- |
