@@ -1,0 +1,65 @@
+---
+// on page navigation for pages (src/content/pages), as a collapsed container: links the second level
+// headings of the page (and the third level ones with `level3`), separated where the page has a top-level
+// <hr> (markdown `---`) between them; usage in an .mdx page: <QuickNav /> or <QuickNav level3 />
+import type { MarkdownHeading } from "astro";
+import { render } from "astro:content";
+import { getPages, pageHref } from "@lib/content";
+import { currentPath } from "@lib/menu";
+import { QUICK_NAV_DIVIDERS } from "@lib/quick-nav";
+
+interface Props {
+    level3?: boolean; // also list third level headings
+}
+
+const { level3 = false } = Astro.props;
+
+const path = currentPath(Astro.url);
+const page = (await getPages()).find((p) => pageHref(p.id) === path);
+if (!page) throw new Error(`QuickNav: no page found for ${path}`);
+
+const { headings, remarkPluginFrontmatter } = await render(page);
+const dividers: unknown = remarkPluginFrontmatter[QUICK_NAV_DIVIDERS];
+if (!Array.isArray(dividers) || dividers.some((d) => !Number.isInteger(d) || d < 0 || d > headings.length)) {
+    throw new Error(`QuickNav: missing or invalid ${QUICK_NAV_DIVIDERS} for ${page.id}, is quickNavDividers() registered in astro.config.mjs?`);
+}
+
+// headings in order, with a divider between two listed headings that a top-level <hr> separates
+const depths = level3 ? [2, 3] : [2];
+const items: (MarkdownHeading | "divider")[] = [];
+let divided = false;
+
+headings.forEach((heading, index) => {
+    if (dividers.includes(index)) divided = true;
+    if (!depths.includes(heading.depth)) return;
+    if (divided && items.length > 0) items.push("divider");
+    divided = false;
+    items.push(heading);
+});
+
+const label = "on this page";
+---
+
+{items.length > 0 && (
+    <details class="not-prose group my-8 border border-slate-200 rounded-sm">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 select-none group-open:bg-slate-200 hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+            <span class="italic font-bold text-xs">{label}</span>
+            <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 6l5 5 5-5" />
+            </svg>
+        </summary>
+        <nav aria-label={label} class="pt-4 px-4 pb-4">
+            <ul class="flex flex-col gap-1">
+                {items.map((item) =>
+                    item === "divider" ? (
+                        <li role="separator" class="my-2 border-t border-slate-200" />
+                    ) : (
+                        <li class:list={["font-bold", { "pl-4 text-sm": item.depth === 3 }]}>
+                            <a class="hover:underline underline-offset-4" href={`#${item.slug}`}>{item.text}</a>
+                        </li>
+                    )
+                )}
+            </ul>
+        </nav>
+    </details>
+)}
