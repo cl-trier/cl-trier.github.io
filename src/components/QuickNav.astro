@@ -1,7 +1,7 @@
 ---
 // on page navigation for pages (src/content/pages), as a collapsed container: links the second level
 // headings of the page (and the third level ones with `level3`), separated where the page has a top-level
-// <hr> (markdown `---`) between them; usage in an .mdx page: <QuickNav /> or <QuickNav level3 />
+// <hr> (markdown `---`) between them; usage in an .mdx page: <QuickNav />, <QuickNav level3 /> or <QuickNav open /> (expanded on load)
 import type { MarkdownHeading } from "astro";
 import { render } from "astro:content";
 import { getPages, pageHref } from "@lib/content";
@@ -10,9 +10,10 @@ import { QUICK_NAV_DIVIDERS } from "@lib/quick-nav";
 
 interface Props {
     level3?: boolean; // also list third level headings
+    open?: boolean; // expanded on page load
 }
 
-const { level3 = false } = Astro.props;
+const { level3 = false, open = false } = Astro.props;
 
 const path = currentPath(Astro.url);
 const page = (await getPages()).find((p) => pageHref(p.id) === path);
@@ -41,7 +42,7 @@ const label = "on this page";
 ---
 
 {items.length > 0 && (
-    <details class="not-prose group my-8 border border-slate-200 rounded-sm">
+    <details open={open} class="not-prose group my-8 border border-slate-200 rounded-sm">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 select-none group-open:bg-slate-200 hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
             <span class="italic font-bold text-xs">{label}</span>
             <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
