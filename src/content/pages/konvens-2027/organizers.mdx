@@ -6,6 +6,12 @@ metaDescription: "The organizing committee of KONVENS 2027 at Trier University."
 
 import OrganizerGroup from "@components/OrganizerGroup.astro";
 import alistairPlum from "./assets/chair-plum-alistair.jpg";
+import logoUT from "./assets/organizer-UT.jpg";
+import logoULU from "./assets/organizer-ULU.jpeg";
+import logoGSCL from "./assets/organizer-GSCL.png";
+import logoDGfS from "./assets/organizer-DGfS.png";
+import logoASAI from "./assets/organizer-ASAI.png";
+import logoSwissNLP from "./assets/organizer-SwissNLP.png";
 
 # Organizers
 
@@ -48,3 +54,63 @@ import alistairPlum from "./assets/chair-plum-alistair.jpg";
     { name: "Anastasia Zhiling Dong", id: "anastasia-zhiling-dong" },
   ]}
 />
+
+---
+
+<OrganizerGroup
+  title="Organized at"
+  members={[
+    {
+      name: "Trier University",
+      caption: ["Department of Computational Linguistics", "Achim Rettinger"],
+      logo: logoUT,
+      url: "https://www.uni-trier.de/universitaet/fachbereiche-faecher/fachbereich-ii/faecher/computerlinguistik-und-digital-humanities/computerlinguistik-an-der-universitaet-trier",
+    },
+  ]}
+/>
+
+<OrganizerGroup
+  title="Co-organized by"
+  members={[
+    {
+      name: "University of Luxembourg",
+      caption: ["Computational Cultural Studies", "Christoph Purschke"],
+      logo: logoULU,
+      url: "https://www.uni.lu/en/",
+    },
+    {
+      name: "GSCL",
+      caption: "German Society for Computational Linguistics & Language Technology",
+      logo: logoGSCL,
+      url: "https://www.gscl.org/",
+    },
+    {
+      name: "DGfS",
+      caption: "Deutsche Gesellschaft für Sprachwissenschaft",
+      logo: logoDGfS,
+      url: "https://dgfs.de/",
+    },
+    {
+      name: "ASAI",
+      caption: "Austrian Society for Artificial Intelligence",
+      logo: logoASAI,
+      url: "https://www.asai.ac.at/en/",
+    },
+    {
+      name: "SwissNLP",
+      caption: "Swiss Association for Natural Language Processing",
+      logo: logoSwissNLP,
+      url: "https://swissnlp.org/",
+    },
+  ]}
+/>
+
+--- 
+
+<OrganizerGroup
+  title="Sponsors"
+  members={[]}
+  placeholder={{ label: "Your logo here", url: "mailto:konvens@uni-trier.de?subject=Sponsoring%20KONVENS%202027" }}
+>
+  Interested in sponsoring KONVENS 2027? Get in touch at [konvens@uni-trier.de](mailto:konvens@uni-trier.de?subject=Sponsoring%20KONVENS%202027).
+</OrganizerGroup>
