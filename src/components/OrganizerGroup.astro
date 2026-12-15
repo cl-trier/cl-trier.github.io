@@ -6,27 +6,35 @@ import { personHref } from "@lib/content";
 
 interface Member {
     name: string;
+    caption?: string | string[]; // small text below the name, one line per entry (department, contact person, full name)
     id?: string; // person id: shows the portrait and links to the profile
     // only for members without a profile:
     image?: ImageMetadata; // portrait, imported in the page
+    logo?: ImageMetadata; // logo of an organization, imported in the page; shown uncropped
     url?: string; // website
 }
 
 interface Props {
     title: string;
     members: Member[];
+    // empty tile at the end of the list, e.g. a call for sponsors
+    placeholder?: { label: string; url: string };
 }
 
-const { title, members } = Astro.props;
+// The default slot is shown as text between the title and the list (e.g. a call to action).
+const { title, members, placeholder } = Astro.props;
 const persons = await getCollection("persons");
 
 const entries = members.map((member) => {
     const person = member.id ? persons.find((p) => p.id === member.id) : undefined;
     if (member.id && !person) throw new Error(`Unknown person id: ${member.id}`);
-    if (person && (member.image || member.url)) throw new Error(`Person with a profile takes no image or url: ${member.id}`);
+    if (person && (member.image || member.logo || member.url)) throw new Error(`Person with a profile takes no image, logo or url: ${member.id}`);
+    if (member.image && member.logo) throw new Error(`Member takes either an image or a logo: ${member.name}`);
     return {
         name: member.name,
+        caption: member.caption === undefined ? [] : [member.caption].flat(),
         image: person ? person.data.image : member.image,
+        logo: member.logo,
         href: person ? personHref(person.id) : member.url,
     };
 });
@@ -37,9 +45,23 @@ const initials = (name: string) =>
 
 <section class="not-prose my-10">
     <h2 class="mb-6 text-xl font-bold">{title}</h2>
+    {Astro.slots.has("default") && (
+        <div class="mb-6 text-slate-700 [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-slate-900">
+            <slot />
+        </div>
+    )}
     <ul class="grid grid-cols-2 gap-8 sm:grid-cols-3">
-        {entries.map(({ name, image, href }) => {
-            const portrait = image ? (
+        {entries.map(({ name, caption, image, logo, href }) => {
+            const visual = logo ? (
+                <div class="flex h-32 w-full items-center justify-center rounded-lg border border-slate-200 bg-white p-4">
+                    <Image
+                        src={logo}
+                        alt={`Logo of ${name}`}
+                        width={240 * 2}
+                        class="max-h-full w-auto max-w-full object-contain"
+                    />
+                </div>
+            ) : image ? (
                 <Image
                     src={image}
                     alt={`Portrait of ${name}`}
@@ -57,19 +79,39 @@ const initials = (name: string) =>
                 <li class="flex flex-col items-center gap-3 text-center">
                     {href ? (
                         <Fragment>
-                            <a href={href} tabindex="-1" aria-hidden="true" class="rounded-full transition-opacity hover:opacity-80">
-                                {portrait}
+                            <a
+                                href={href}
+                                tabindex="-1"
+                                aria-hidden="true"
+                                class:list={["transition-opacity hover:opacity-80", logo ? "w-full rounded-lg" : "rounded-full"]}
+                            >
+                                {visual}
                             </a>
-                            <a class="font-bold hover:underline underline-offset-4" href={href}>{name}</a>
+                            <a class="font-bold leading-snug hover:underline underline-offset-4" href={href}>{name}</a>
                         </Fragment>
                     ) : (
                         <Fragment>
-                            {portrait}
-                            <span class="font-bold">{name}</span>
+                            {visual}
+                            <span class="font-bold leading-snug">{name}</span>
                         </Fragment>
+                    )}
+                    {caption.length > 0 && (
+                        <p class="-mt-2 text-xs leading-snug text-slate-500">
+                            {caption.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}
+                        </p>
                     )}
                 </li>
             );
         })}
+        {placeholder && (
+            <li class="flex flex-col items-center gap-3 text-center">
+                <a
+                    href={placeholder.url}
+                    class="flex h-32 w-full items-center justify-center rounded-lg border-2 border-dashed border-slate-300 p-4 text-sm font-bold text-slate-400 transition-colors hover:border-slate-400 hover:text-slate-500"
+                >
+                    {placeholder.label}
+                </a>
+            </li>
+        )}
     </ul>
 </section>
