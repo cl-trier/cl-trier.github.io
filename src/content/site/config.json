@@ -1,6 +1,8 @@
 {
     "name": "Computational Linguistics Trier",
     "shortName": "CL-Trier",
+    "description": "The Computational Linguistics department at Trier University: research, projects, people, and publications.",
+    "parentOrganization": {"name": "Trier University", "url": "https://www.uni-trier.de/"},
     "footer": [
         {"label": "Impressum / Legal Notice", "url": "../../legal/impressum/"},
         {"label": "Privacy Policy / Datenschutzerklärung", "url": "../../legal/datenschutz/"}

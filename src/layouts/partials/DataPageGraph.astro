@@ -1,0 +1,86 @@
+---
+import { getCollection } from "astro:content";
+
+import CONFIG from "@content/site/config.json";
+import { personHref, prettifyName, projectHref } from "@lib/content";
+
+const persons = await getCollection("persons");
+const projects = await getCollection("projects");
+const publications = await getCollection("publications");
+
+const absolute = (path: string) => new URL(path, Astro.site).toString();
+const organizationId = absolute("/#organization");
+const personId = (id: string) => `${absolute(personHref(id))}#person`;
+const projectId = (id: string) => `${absolute(projectHref(id))}#project`;
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+
+const website = {
+    "@type": "WebSite",
+    "@id": absolute("/#website"),
+    name: CONFIG.name,
+    alternateName: CONFIG.shortName,
+    url: absolute("/"),
+    publisher: { "@id": organizationId },
+};
+
+const organization = {
+    "@type": "Organization",
+    "@id": organizationId,
+    name: CONFIG.name,
+    alternateName: CONFIG.shortName,
+    description: CONFIG.description,
+    url: absolute("/"),
+    parentOrganization: {
+        "@type": "CollegeOrUniversity",
+        name: CONFIG.parentOrganization.name,
+        url: CONFIG.parentOrganization.url,
+    },
+};
+
+const people = persons.map((person) => ({
+    "@type": "Person",
+    "@id": personId(person.id),
+    name: person.data.name,
+    jobTitle: person.data.position,
+    url: absolute(personHref(person.id)),
+    worksFor: { "@id": organizationId },
+    sameAs: person.data.links
+        .map((link) => link.url)
+        .filter((url) => url.startsWith("http")),
+}));
+
+const researchProjects = projects.map((project) => ({
+    "@type": "ResearchProject",
+    "@id": projectId(project.id),
+    name: project.data.title,
+    alternateName: project.data.shortTitle,
+    url: absolute(projectHref(project.id)),
+    funder: { "@type": "Organization", name: project.data.funding },
+    foundingDate: isoDate(project.data.duration.start),
+    dissolutionDate: project.data.duration.end ? isoDate(project.data.duration.end) : undefined,
+    parentOrganization: { "@id": organizationId },
+    member: project.data.involved.map((person) => ({ "@id": personId(person.id) })),
+}));
+
+const scholarlyWorks = publications.map((publication) => ({
+    "@type": "ScholarlyArticle",
+    "@id": publication.data.link,
+    headline: publication.data.title,
+    author: publication.data.authors.map((author) => {
+        const person = persons.find((p) => p.id === author);
+        return person
+            ? { "@id": personId(person.id) }
+            : { "@type": "Person", name: prettifyName(author) };
+    }),
+    datePublished: String(publication.data.year),
+    isPartOf: { "@type": "PublicationVolume", name: publication.data.venue },
+    url: publication.data.link,
+}));
+
+const graph = {
+    "@context": "https://schema.org",
+    "@graph": [website, organization, ...people, ...researchProjects, ...scholarlyWorks],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
