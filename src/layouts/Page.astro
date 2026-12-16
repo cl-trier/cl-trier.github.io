@@ -19,6 +19,7 @@ const { title, description = ""} = Astro.props;
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
     <body>
         <Navbar />
