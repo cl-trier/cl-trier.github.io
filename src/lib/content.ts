@@ -10,6 +10,10 @@ export const pageHref = (id: string) => (id === "index" ? "/" : `/${id}/`);
 export const projectHref = (id: string) => `${ROUTES.projects}${id}/`;
 export const personHref = (id: string) => `${ROUTES.people}${id}/`;
 
+// display name of an author without a profile: slugs like "jane-doe" become "Jane Doe"
+export const prettifyName = (s: string) =>
+    /\s/.test(s) ? s : s.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
 // pages, in content order
 export const getPages = () => getCollection("pages");
 

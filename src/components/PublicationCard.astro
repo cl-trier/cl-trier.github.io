@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getCollection, getEntry, render } from "astro:content";
-import { personHref, projectHref } from "@lib/content";
+import { personHref, prettifyName, projectHref } from "@lib/content";
 
 interface Props {
     publication: CollectionEntry<"publications">;
@@ -11,14 +11,12 @@ const { publication } = Astro.props;
 const { title, authors, venue, link, project } = publication.data;
 const { Content } = await render(publication);
 const allPersons = await getCollection("persons");
-// authors with a profile are linked; others are shown as given (slugs like "jane-doe" become "Jane Doe")
-const prettify = (s: string) =>
-    /\s/.test(s) ? s : s.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+// authors with a profile are linked; others are shown by their prettified name
 const persons = authors.map((author) => {
     const person = allPersons.find((p) => p.id === author);
     return person
         ? { name: person.data.name, href: personHref(person.id) }
-        : { name: prettify(author), href: undefined };
+        : { name: prettifyName(author), href: undefined };
 });
 const projectEntry = project ? await getEntry(project) : undefined;
 ---
