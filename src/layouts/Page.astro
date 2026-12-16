@@ -1,6 +1,8 @@
 ---
 import "@styles/global.css";
 
+import DataHtmlHead from "@layouts/partials/DataHtmlHead.astro";
+
 import Navbar from "@layouts/partials/Navbar.astro";
 import Footer from "@layouts/partials/Footer.astro";
 
@@ -14,15 +16,7 @@ const { title, description = ""} = Astro.props;
 
 <!doctype html>
 <html lang="en" class="scroll-smooth">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <meta name="google-site-verification" content="kmTzBWYIXwlUjpAAhanr0W7YWHVmy70l_EMrGnDBRT8" />
-        <link rel="sitemap" href="/sitemap-index.xml" />
-    </head>
+    <DataHtmlHead title={title} description={description} />
 
     <body>
         <Navbar />
