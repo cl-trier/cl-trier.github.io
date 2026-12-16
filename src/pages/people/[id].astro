@@ -14,7 +14,10 @@ export async function getStaticPaths() {
 const { person } = Astro.props;
 ---
 
-<Article title={`${person.data.name} | People | ${CONFIG.name}`}>
+<Article
+    title={`${person.data.name} | People | ${CONFIG.name}`}
+    description={`${person.data.name}, ${person.data.position} at ${CONFIG.name}: profile, projects, and publications.`}
+>
     <PersonCard person={person} />
     <ProjectList person={person.id}>
         <h2>Projects</h2>

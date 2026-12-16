@@ -4,7 +4,7 @@ import Article from "@layouts/Article.astro";
 import ProjectList from "@components/ProjectList.astro";
 ---
 
-<Article title={`Projects | ${CONFIG.name}`}>
+<Article title={`Projects | ${CONFIG.name}`} description={`Research projects of ${CONFIG.name} at ${CONFIG.parentOrganization.name}.`}>
     <h1>Projects</h1>
     <ProjectList />
 </Article>
