@@ -5,6 +5,6 @@
     "parentOrganization": {"name": "Trier University", "url": "https://www.uni-trier.de/"},
     "footer": [
         {"label": "Impressum / Legal Notice", "url": "../../legal/impressum/"},
-        {"label": "Privacy Policy / Datenschutzerklärung", "url": "../../legal/datenschutz/"}
+        {"label": "Datenschutzerklärung / Privacy Policy", "url": "../../legal/datenschutz/"}
     ]
 }
