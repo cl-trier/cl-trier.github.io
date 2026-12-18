@@ -1,0 +1,62 @@
+---
+// grid of the editions of a conference series, one tile per edition: year, city, ordinal and links
+// (website, proceedings); usage in an .mdx page: <EditionGrid editions={[...]} />
+
+interface Edition {
+    year: number;
+    city: string;
+    ordinal?: string; // e.g. "23rd"
+    url?: string; // website of the edition; leave out when it is no longer online
+    proceedings?: string; // url of the proceedings
+    current?: boolean; // highlighted, e.g. the edition the page belongs to
+}
+
+interface Props {
+    title: string;
+    editions: Edition[];
+}
+
+const { title, editions } = Astro.props;
+---
+
+<section class="not-prose my-10">
+    <h2 class="mb-6 text-xl font-bold">{title}</h2>
+    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {editions.map(({ year, city, ordinal, url, proceedings, current = false }) => {
+            const links = [
+                url && { label: "Website", url },
+                proceedings && { label: "Proceedings", url: proceedings },
+            ].filter((link) => !!link);
+            return (
+            <li
+                class:list={[
+                    "flex flex-col rounded-lg border p-4",
+                    current ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white",
+                ]}
+            >
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-2xl font-bold tabular-nums">{year}</span>
+                    {ordinal && (
+                        <span class:list={["text-xs", current ? "text-slate-300" : "text-slate-400"]}>{ordinal}</span>
+                    )}
+                </div>
+                <span class:list={["font-semibold", current ? "text-slate-100" : "text-slate-700"]}>{city}</span>
+                {links.length > 0 && (
+                    <ul class:list={["mt-3 flex flex-col gap-1 border-t pt-3 text-xs leading-snug", current ? "border-slate-700" : "border-slate-100"]}>
+                        {links.map(({ label, url }) => (
+                            <li>
+                                <a
+                                    class:list={["underline underline-offset-2", current ? "text-slate-200 hover:text-white" : "text-slate-500 hover:text-slate-900"]}
+                                    href={url}
+                                >
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </li>
+            );
+        })}
+    </ul>
+</section>
