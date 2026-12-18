@@ -381,6 +381,25 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
             }
         });
         root.addEventListener("pointerleave", () => setParrot(false));
+
+        // idle, once the intro has played: the parrot blinks now and then,
+        // and a few binary digits flash in a parrot colour from time to time
+        const every = (min: number, max: number, fn: () => void) => {
+            const next = () =>
+                setTimeout(() => {
+                    if (!document.hidden) fn();
+                    next();
+                }, min + Math.random() * (max - min));
+            next();
+        };
+        const digits = bg.filter((cell) => cell.dataset.char !== "-");
+        Promise.all(intro).then(() => {
+            every(3000, 8000, () => !parrotActive && blink());
+            every(1500, 4000, () => {
+                const cell = pick(digits);
+                [cell, ...neighbours(cell)].forEach(flip);
+            });
+        });
     }
 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
