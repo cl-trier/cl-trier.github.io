@@ -19,10 +19,14 @@ interface Props {
     members: Member[];
     // empty tile at the end of the list, e.g. a call for sponsors
     placeholder?: { label: string; url: string };
+    // 2: two larger tiles per row (e.g. four logos as a two by two grid); 1: one larger tile per row,
+    // e.g. for two groups side by side in a two-column wrapper; default 3
+    columns?: 1 | 2 | 3;
 }
 
 // The default slot is shown as text between the title and the list (e.g. a call to action).
-const { title, members, placeholder } = Astro.props;
+const { title, members, placeholder, columns = 3 } = Astro.props;
+const large = columns < 3;
 const persons = await getCollection("persons");
 
 const entries = members.map((member) => {
@@ -50,10 +54,10 @@ const initials = (name: string) =>
             <slot />
         </div>
     )}
-    <ul class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+    <ul class:list={["grid gap-8", columns === 1 ? "grid-cols-1" : "grid-cols-2", large ? "sm:gap-10" : "sm:grid-cols-3"]}>
         {entries.map(({ name, caption, image, logo, href }) => {
             const visual = logo ? (
-                <div class="flex h-32 w-full items-center justify-center rounded-lg border border-slate-200 bg-white p-4">
+                <div class:list={["flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white", large ? "h-32 p-4 sm:h-48 sm:p-8" : "h-32 p-4"]}>
                     <Image
                         src={logo}
                         alt={`Logo of ${name}`}
@@ -107,7 +111,10 @@ const initials = (name: string) =>
             <li class="flex flex-col items-center gap-3 text-center">
                 <a
                     href={placeholder.url}
-                    class="flex h-32 w-full items-center justify-center rounded-lg border-2 border-dashed border-slate-300 p-4 text-sm font-bold text-slate-400 transition-colors hover:border-slate-400 hover:text-slate-500"
+                    class:list={[
+                        "flex w-full items-center justify-center rounded-lg border-2 border-dashed border-slate-300 p-4 text-sm font-bold text-slate-400 transition-colors hover:border-slate-400 hover:text-slate-500",
+                        large ? "h-32 sm:h-48" : "h-32",
+                    ]}
                 >
                     {placeholder.label}
                 </a>
