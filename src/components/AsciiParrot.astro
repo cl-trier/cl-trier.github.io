@@ -189,8 +189,8 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         transition: color 0.6s ease, background-color 0.3s ease;
     }
 
-    /* slow fade of the background patches */
-    .cell[data-layer="bg"] { color: #52525b; transition: color 0.6s ease, background-color 1s ease; }
+    /* slow fade of the coloured patches */
+    .cell[data-layer="bg"] { color: #52525b; transition: color 1s ease; }
     .cell[data-layer="text"] { font-weight: 700; color: #09090b; }
     .cell[data-layer="bg"].is-flipped {
         color: var(--flash);
@@ -387,7 +387,7 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         root.addEventListener("pointerleave", () => setParrot(false));
 
         // idle, once the intro has played: the parrot blinks now and then,
-        // and patches of the binary background light up in parrot colours
+        // and patches of the binary digits light up in parrot colours
         const every = (min: number, max: number, fn: () => void) => {
             const next = () =>
                 setTimeout(() => {
@@ -400,12 +400,12 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         const lit = new Set<Cell>();
 
         // a patch: a random blob of 1 to 12 neighbouring digits, grown from a random seed; it spreads outwards
-        // in one parrot colour, the digits flip, and it fades after a random time
+        // in one strong parrot colour (font colour), the digits flip, and it fades after a random time
         const patch = () => {
             const seed = pick(digits);
             if (lit.has(seed)) return;
             const size = 1 + Math.floor(Math.random() ** 1.5 * 12);
-            const colour = pick(parrotColours);
+            const colour = pick(FLASH);
             const blob = new Map<Cell, number>([[seed, 0]]); // cell -> distance from the seed
             const frontier = [seed];
             while (blob.size < size && frontier.length) {
@@ -420,12 +420,14 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
             for (const [cell, distance] of blob) {
                 lit.add(cell);
                 setTimeout(() => {
-                    cell.style.setProperty("--bg", colour);
+                    cell.style.color = colour;
+                    cell.style.fontWeight = "700";
                     cell.dataset.char = cell.dataset.char === "0" ? "1" : "0";
                     cell.textContent = cell.dataset.char;
                 }, distance * 150);
                 setTimeout(() => {
-                    cell.style.removeProperty("--bg");
+                    cell.style.color = "";
+                    cell.style.fontWeight = "";
                     lit.delete(cell);
                 }, distance * 150 + hold);
             }
