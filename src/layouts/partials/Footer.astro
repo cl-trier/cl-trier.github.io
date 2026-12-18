@@ -1,9 +1,9 @@
 ---
 import CONFIG from "@content/site/config.json";
 ---
-<footer class="container mx-auto py-6">
+<footer class="container mx-auto px-4 py-6">
     <nav class="flex justify-center">
-        <ul class="flex gap-6">
+        <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-center">
             {CONFIG.footer.map((item) => (
                 <li class="text-sm text-slate-500"><a href={item.url}>{item.label}</a></li>
             ))}
