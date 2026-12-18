@@ -13,7 +13,7 @@ export const currentPath = (url: URL) => url.pathname.replace(/\/?$/, "/");
 const leaf = (label: string, href: string): MenuItem => ({ label, href, children: [] });
 
 async function getPageItems(): Promise<MenuItem[]> {
-    const pages = (await getPages()).filter(({ data }) => data.navIndexed);
+    const pages = (await getPages()).filter(({ data }) => data.navIndexed && !data.draft);
     const menuItems = new Map<string, MenuItem>();
     const topLevelItems: MenuItem[] = [];
 

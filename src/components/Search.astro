@@ -17,7 +17,7 @@ interface Props {
 const { types = Object.keys(SEARCH_TYPES) as SearchType[], class: className } = Astro.props;
 
 const sources: { [T in SearchType]: () => Promise<CollectionEntry<T>[]> } = {
-    pages: getPages,
+    pages: async () => (await getPages()).filter(({ data }) => !data.draft),
     persons: () => getPersons(),
     projects: () => getProjects(),
     publications: () => getPublications(),

@@ -12,6 +12,7 @@ export const collections = {
             metaDescription: z.string().default(""),
             navIndexed: z.boolean().default(true),
             navSeparated: z.boolean().default(false), // shown on the right of the main menu, after a divider
+            draft: z.boolean().default(false), // reachable by link only: not in the menu or the search, not indexed by search engines
         }),
     }),
 
