@@ -199,7 +199,7 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
 
     @media (prefers-reduced-motion: no-preference) {
         /* intro */
-        .cell[data-layer="parrot"] { animation: parrot-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) both; }
+        .cell[data-layer="parrot"] { animation: fade-in 0.35s ease var(--d) both; }
         .cell[data-layer="bg"] { animation: fade-in 0.5s ease var(--d) both; }
         .cell[data-layer="text"] { animation: fade-in 0.3s ease var(--d) both; }
         /* set by the script once the intro has played, so hover animations do not restart it */
@@ -209,10 +209,6 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         }
     }
 
-    @keyframes parrot-in {
-        from { opacity: 0; transform: translateY(0.8em) scale(0.4); }
-        to { opacity: 1; transform: none; }
-    }
     @keyframes fade-in {
         from { opacity: 0; }
         to { opacity: 1; }
@@ -230,8 +226,14 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
 
     type Cell = HTMLElement & { dataset: { layer: string; char: string; bg?: string } };
 
-    // shows random glyphs in each cell until its own resolve time, then the final character
-    function decode(cells: Cell[], glyphs: string, resolveAt: (cell: Cell, i: number) => number): Promise<void> {
+    // shows random glyphs (and, given colours, random background colours) in each cell until its own resolve time,
+    // then the final character and colour
+    function decode(
+        cells: Cell[],
+        glyphs: string,
+        resolveAt: (cell: Cell, i: number) => number,
+        colours?: string[],
+    ): Promise<void> {
         const start = performance.now();
         const targets = cells.map((cell, i) => ({ cell, at: resolveAt(cell, i) }));
         return new Promise((resolve) => {
@@ -243,12 +245,14 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
                     let pending = 0;
                     for (const { cell, at } of targets) {
                         const final = cell.dataset.char;
-                        if (final === " ") continue;
-                        if (t >= at) cell.textContent = final;
-                        else {
-                            cell.textContent = pick(glyphs);
-                            pending++;
+                        if (final === " " && !colours) continue;
+                        const done = t >= at;
+                        if (final !== " ") cell.textContent = done ? final : pick(glyphs);
+                        if (colours) {
+                            if (cell.dataset.bg) cell.style.setProperty("--bg", done ? cell.dataset.bg : pick(colours));
+                            else cell.style.color = done ? "" : pick(FLASH);
                         }
+                        if (!done) pending++;
                     }
                     if (!pending) return resolve();
                 }
@@ -268,11 +272,14 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         const rowOf = (cell: Cell) => parseInt(cell.style.getPropertyValue("--row")) || 0;
         const cols = Number(root.dataset.cols);
 
-        // intro: the binary and the text decode while they fade in (the parrot is pure CSS);
+        // intro: everything fades in while characters (and the parrot's colours) decode;
         // hover effects start once everything has settled
         let introDone = false;
         let textBusy = false;
+        const allParrot = byLayer("parrot");
         const intro = [
+            decode(allParrot, GLYPHS, (cell) => delayOf(cell) + 250 + Math.random() * 200,
+                [...new Set(allParrot.flatMap((cell) => cell.dataset.bg ?? []))]),
             decode(bg.filter((cell) => cell.dataset.char !== "-"), BINARY, (cell) => delayOf(cell) + 300 + Math.random() * 400),
             decode(text, GLYPHS, (cell) => delayOf(cell) + 250 + Math.random() * 250),
             new Promise((resolve) => setTimeout(resolve, Math.max(...all.map(delayOf)) + 500)),
