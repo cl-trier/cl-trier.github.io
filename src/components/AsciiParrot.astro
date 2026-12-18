@@ -189,7 +189,8 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         transition: color 0.6s ease, background-color 0.3s ease;
     }
 
-    .cell[data-layer="bg"] { color: #52525b; }
+    /* slow fade of the background patches */
+    .cell[data-layer="bg"] { color: #52525b; transition: color 0.6s ease, background-color 1s ease; }
     .cell[data-layer="text"] { font-weight: 700; color: #09090b; }
     .cell[data-layer="bg"].is-flipped {
         color: var(--flash);
@@ -309,12 +310,15 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         };
 
         const index = new Map(all.map((cell, i) => [cell, i]));
-        const neighbours = (cell: Cell) => {
+        // the binary digits left, right, above and below a cell (not wrapping around the row ends)
+        const adjacentDigits = (cell: Cell) => {
             const i = index.get(cell)!;
-            return [i - 1, i + 1, i - cols, i + cols]
+            const c = i % cols;
+            return [c > 0 ? i - 1 : -1, c < cols - 1 ? i + 1 : -1, i - cols, i + cols]
                 .map((j) => all[j])
-                .filter((n): n is Cell => !!n && n.dataset.layer === "bg" && Math.random() < 0.5);
+                .filter((n): n is Cell => !!n && n.dataset.layer === "bg" && /[01]/.test(n.dataset.char));
         };
+        const neighbours = (cell: Cell) => adjacentDigits(cell).filter(() => Math.random() < 0.5);
 
         // hover on the parrot: a band of changed characters and colours sweeps from the crest to the tail
         const parrot = byLayer("parrot").filter((cell) => cell !== eye);
@@ -383,7 +387,7 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
         root.addEventListener("pointerleave", () => setParrot(false));
 
         // idle, once the intro has played: the parrot blinks now and then,
-        // and a few binary digits flash in a parrot colour from time to time
+        // and patches of the binary background light up in parrot colours
         const every = (min: number, max: number, fn: () => void) => {
             const next = () =>
                 setTimeout(() => {
@@ -393,12 +397,43 @@ const accessibleName = label ?? info.filter(Boolean).map((l) => l.replace(/(\S) 
             next();
         };
         const digits = bg.filter((cell) => cell.dataset.char !== "-");
+        const lit = new Set<Cell>();
+
+        // a patch: a random blob of 1 to 12 neighbouring digits, grown from a random seed; it spreads outwards
+        // in one parrot colour, the digits flip, and it fades after a random time
+        const patch = () => {
+            const seed = pick(digits);
+            if (lit.has(seed)) return;
+            const size = 1 + Math.floor(Math.random() ** 1.5 * 12);
+            const colour = pick(parrotColours);
+            const blob = new Map<Cell, number>([[seed, 0]]); // cell -> distance from the seed
+            const frontier = [seed];
+            while (blob.size < size && frontier.length) {
+                const from = frontier.splice(Math.floor(Math.random() * frontier.length), 1)[0];
+                for (const next of adjacentDigits(from)) {
+                    if (blob.size >= size || blob.has(next) || lit.has(next) || Math.random() < 0.3) continue;
+                    blob.set(next, blob.get(from)! + 1);
+                    frontier.push(next);
+                }
+            }
+            const hold = 2000 + Math.random() * 2500;
+            for (const [cell, distance] of blob) {
+                lit.add(cell);
+                setTimeout(() => {
+                    cell.style.setProperty("--bg", colour);
+                    cell.dataset.char = cell.dataset.char === "0" ? "1" : "0";
+                    cell.textContent = cell.dataset.char;
+                }, distance * 150);
+                setTimeout(() => {
+                    cell.style.removeProperty("--bg");
+                    lit.delete(cell);
+                }, distance * 150 + hold);
+            }
+        };
+
         Promise.all(intro).then(() => {
             every(3000, 8000, () => !parrotActive && blink());
-            every(1500, 4000, () => {
-                const cell = pick(digits);
-                [cell, ...neighbours(cell)].forEach(flip);
-            });
+            every(600, 1600, patch);
         });
     }
 
