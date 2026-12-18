@@ -1,0 +1,126 @@
+---
+menuLabel: "About KONVENS"
+metaTitle: "About | KONVENS 2027 @ Trier University"
+metaDescription: "KONVENS, the Conference on Natural Language Processing: its organizing societies, all editions since 1992 with their proceedings, and JLCL."
+---
+
+import OrganizerGroup from "@components/OrganizerGroup.astro";
+import EditionGrid from "@components/EditionGrid.astro";
+import logoUT from "./assets/organizer-UT.jpg";
+import logoULU from "./assets/organizer-ULU.jpeg";
+import logoGSCL from "./assets/organizer-GSCL.png";
+import logoDGfS from "./assets/organizer-DGfS.png";
+import logoASAI from "./assets/organizer-ASAI.png";
+import logoSwissNLP from "./assets/organizer-SwissNLP.png";
+
+# About KONVENS
+
+[KONVENS](https://www.konvens.org/) (*Konferenz zur Verarbeitung natürlicher Sprache*, Conference on Natural Language Processing) is a conference series on computational linguistics and natural language processing in the German-speaking countries. It started in 1992 in Nürnberg, took place every second year until 2018, and has been held every year since 2019. KONVENS 2027 in Trier is its 23rd edition.
+
+<OrganizerGroup
+  title="Under the Auspices of"
+  columns={2}
+  members={[
+    {
+      name: "GSCL",
+      caption: "German Society for Computational Linguistics & Language Technology",
+      logo: logoGSCL,
+      url: "https://gscl.org/en/",
+    },
+    {
+      name: "DGfS",
+      caption: "Special Interest Group on Computational Linguistics of the German Linguistic Society",
+      logo: logoDGfS,
+      url: "https://dgfs.de/",
+    },
+    {
+      name: "ASAI",
+      caption: "Austrian Society for Artificial Intelligence",
+      logo: logoASAI,
+      url: "https://www.asai.ac.at/en/",
+    },
+    {
+      name: "SwissNLP",
+      caption: "Swiss Association for Natural Language Processing",
+      logo: logoSwissNLP,
+      url: "https://swissnlp.org/",
+    },
+  ]}
+/>
+
+---
+
+<EditionGrid
+  title="Editions"
+  editions={[
+    { year: 2027, city: "Trier", ordinal: "23rd", current: true },
+    { year: 2026, city: "Hamburg", ordinal: "22nd", url: "https://konvens2026.uni-hamburg.de/" },
+    { year: 2025, city: "Hildesheim", ordinal: "21st", url: "https://konvens-2025.hs-hannover.de/", proceedings: "https://aclanthology.org/events/konvens-2025/" },
+    { year: 2024, city: "Wien", ordinal: "20th", url: "https://konvens-2024.univie.ac.at/", proceedings: "https://aclanthology.org/events/konvens-2024/" },
+    { year: 2023, city: "Ingolstadt", ordinal: "19th", proceedings: "https://aclanthology.org/events/konvens-2023/" },
+    { year: 2022, city: "Potsdam", ordinal: "18th", proceedings: "https://aclanthology.org/events/konvens-2022/" },
+    { year: 2021, city: "Düsseldorf", ordinal: "17th", url: "https://konvens2021.phil.hhu.de/", proceedings: "https://aclanthology.org/events/konvens-2021/" },
+    { year: 2020, city: "Zürich", ordinal: "16th" },
+    { year: 2019, city: "Erlangen", ordinal: "15th", url: "https://2019.konvens.org/", proceedings: "https://konvens.org/proceedings/2019/index.html" },
+    { year: 2018, city: "Wien", ordinal: "14th", proceedings: "https://konvens.org/proceedings/2018/index.html" },
+    { year: 2016, city: "Bochum", ordinal: "13th", url: "https://www.linguistics.rub.de/konvens16/", proceedings: "https://konvens.org/proceedings/2016/index.html" },
+    { year: 2014, city: "Hildesheim", ordinal: "12th" },
+    { year: 2012, city: "Wien", ordinal: "11th", proceedings: "https://konvens.org/proceedings/2012/index.html" },
+    { year: 2010, city: "Saarbrücken", ordinal: "10th" },
+    { year: 2008, city: "Berlin", ordinal: "9th", url: "http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=2482&copyownerid=706" },
+    { year: 2006, city: "Konstanz", ordinal: "8th" },
+    { year: 2004, city: "Wien", ordinal: "7th" },
+    { year: 2002, city: "Saarbrücken", ordinal: "6th", proceedings: "https://konvens.org/proceedings/2002/index.html" },
+    { year: 2000, city: "Ilmenau", ordinal: "5th" },
+    { year: 1998, city: "Bonn", ordinal: "4th" },
+    { year: 1996, city: "Bielefeld", ordinal: "3rd" },
+    { year: 1994, city: "Wien", ordinal: "2nd" },
+    { year: 1992, city: "Nürnberg", ordinal: "1st" },
+  ]}
+/>
+
+Since 2021, the conference proceedings are published in the [ACL Anthology](https://aclanthology.org/venues/konvens/).
+
+---
+
+<section class="not-prose my-10">
+<h2 class="mb-6 text-xl font-bold">Highlighted Venue</h2>
+<aside class="rounded-lg border-2 border-slate-900 p-6">
+  <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Journal of the GSCL</p>
+  <p class="mt-1 text-2xl font-bold"><a class="hover:underline underline-offset-4" href="https://jlcl.org/">JLCL</a></p>
+  <p class="font-semibold text-slate-700">Journal for Language Technology and Computational Linguistics</p>
+  <p class="mt-3 text-slate-700">The open-access journal of the GSCL takes submissions on all topics of computational linguistics and natural language processing all year round, without deadlines. Its volumes are archived in the <a class="font-semibold underline underline-offset-4 hover:text-slate-900" href="https://aclanthology.org/venues/jlcl/">ACL Anthology</a>.</p>
+</aside>
+</section>
+
+---
+
+<div class="not-prose grid gap-x-10 sm:grid-cols-2 [&>section]:my-0 my-10 gap-y-10">
+
+<OrganizerGroup
+  title="2027 Organized by/at"
+  columns={1}
+  members={[
+    {
+      name: "Trier University",
+      caption: ["Department of Computational Linguistics", "Achim Rettinger"],
+      logo: logoUT,
+      url: "https://www.uni-trier.de/universitaet/fachbereiche-faecher/fachbereich-ii/faecher/computerlinguistik-und-digital-humanities/computerlinguistik-an-der-universitaet-trier",
+    },
+  ]}
+/>
+
+<OrganizerGroup
+  title="2027 Co-organized by"
+  columns={1}
+  members={[
+    {
+      name: "University of Luxembourg",
+      caption: ["Computational Cultural Studies", "Christoph Purschke"],
+      logo: logoULU,
+      url: "https://www.uni.lu/en/",
+    },
+  ]}
+/>
+
+</div>
