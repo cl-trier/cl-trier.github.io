@@ -130,9 +130,27 @@ test("homepage shows all people and prioritizes team publications", async ({ pag
     expect(await page.locator("main article[id^='publication-']").evaluateAll((cards) => cards.map((card) => card.id))).toEqual([
         "publication-2026--dont-trust-generative-agents",
         "publication-2025--fingerprinting-llms",
-        "publication-2026--next-reply-prediction-x",
         "publication-2026--unsampled-truth",
+        "publication-2024--invbert",
     ]);
+});
+
+test("publications overview prioritizes team work within each year", async ({ page }) => {
+    await page.goto("/publications/");
+
+    const years = await page.locator("main section").filter({ has: page.locator("article[id^='publication-']") })
+        .evaluateAll((sections) => sections.map((section) => ({
+            year: section.querySelector("h3")?.textContent?.trim(),
+            publications: [...section.querySelectorAll("article[id^='publication-']")].map(({ id }) => id),
+        })));
+
+    expect(years.map(({ year }) => year)).toEqual(["2026", "2025", "2024"]);
+    expect(years[0].publications[0]).toBe("publication-2026--dont-trust-generative-agents");
+    expect(years[0].publications[1]).toBe("publication-2026--unsampled-truth");
+    expect(years[0].publications[2]).toBe("publication-2026--discourse-structural-noise");
+    expect(years[0].publications.indexOf("publication-2026--guardrail-vulnerabilities"))
+        .toBeLessThan(years[0].publications.indexOf("publication-2026--automated-discussion-quality"));
+    expect(years[1].publications[0]).toBe("publication-2025--fingerprinting-llms");
 });
 
 test("homepage people form two columns on desktop and one on mobile", async ({ page }) => {

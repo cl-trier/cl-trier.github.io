@@ -1,6 +1,6 @@
 ---
 import { getPersons, getPublications } from "@lib/content";
-import { isFlagshipVenue } from "@lib/publications";
+import { prioritizePublications } from "@lib/publications";
 import PublicationCard from "@components/PublicationCard.astro";
 
 interface Props {
@@ -9,21 +9,26 @@ interface Props {
     limit?: number;
     compact?: boolean;
     prioritizeTeamAuthors?: boolean;
+    prioritizeFirstAuthor?: boolean;
 }
 
-const { author, project, limit, compact = false, prioritizeTeamAuthors = false } = Astro.props;
+const {
+    author,
+    project,
+    limit,
+    compact = false,
+    prioritizeTeamAuthors = false,
+    prioritizeFirstAuthor = false,
+} = Astro.props;
 
 let publications = await getPublications(author, project);
-if (prioritizeTeamAuthors) {
+const prioritizeTeam = prioritizeTeamAuthors || prioritizeFirstAuthor;
+if (prioritizeTeam) {
     const teamIds = new Set((await getPersons()).map(({ id }) => id));
-    const teamAuthorCount = (publication: (typeof publications)[number]) =>
-        new Set(publication.data.authors.filter((id) => teamIds.has(id))).size;
-    publications.sort(
-        (a, b) => Number(isFlagshipVenue(b.data.venue)) - Number(isFlagshipVenue(a.data.venue)) ||
-            teamAuthorCount(b) - teamAuthorCount(a) ||
-            b.data.year - a.data.year ||
-            a.data.title.localeCompare(b.data.title),
-    );
+    publications = compact
+        ? prioritizePublications(publications, teamIds, prioritizeFirstAuthor)
+        : [...Map.groupBy(publications, ({ data }) => data.year).values()]
+            .flatMap((entries) => prioritizePublications(entries, teamIds, prioritizeFirstAuthor));
 }
 if (limit) publications = publications.slice(0, limit);
 
