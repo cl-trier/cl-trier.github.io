@@ -347,6 +347,12 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                             : `${total} result${total === 1 ? "" : "s"}`;
             };
 
+            const reset = () => {
+                input.value = "";
+                filters.forEach((filter) => { filter.value = ""; });
+                update();
+            };
+
             find(this, "[data-search-open]").addEventListener("click", () => {
                 dialog.showModal();
                 input.focus();
@@ -355,11 +361,10 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             openButton.setAttribute("aria-keyshortcuts", "/");
             find(this, "[data-search-close]").addEventListener("click", () => dialog.close());
             clear.addEventListener("click", () => {
-                input.value = "";
-                filters.forEach((filter) => { filter.value = ""; });
-                update();
+                reset();
                 input.focus();
             });
+            dialog.addEventListener("close", reset);
             input.addEventListener("input", update);
             filters.forEach((filter) => filter.addEventListener("change", update));
             dialog.addEventListener("keydown", (event) => {

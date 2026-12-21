@@ -368,6 +368,23 @@ test("search filters publications by year, person, project, and topic", async ({
     await expect(input).toHaveValue("");
 });
 
+test("closing search clears its URL state", async ({ page }) => {
+    await page.goto("/?q=empirical&topic=social-simulation");
+
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByRole("button", { name: /close/ }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(page).toHaveURL("/");
+
+    await page.reload();
+    await expect(dialog).not.toBeVisible();
+    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await expect(dialog.getByRole("searchbox")).toHaveValue("");
+    await expect(dialog.getByLabel("Filter by topic")).toHaveValue("");
+});
+
 test("search result count scrolls with the results", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
