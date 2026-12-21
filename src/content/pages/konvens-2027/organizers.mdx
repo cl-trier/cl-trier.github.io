@@ -57,8 +57,11 @@ import logoSwissNLP from "./assets/organizer-SwissNLP.png";
 
 ---
 
+<div class="not-prose grid gap-x-10 sm:grid-cols-2 [&>section]:my-0 my-10 gap-y-10">
+
 <OrganizerGroup
   title="Organized by/at"
+  columns={1}
   members={[
     {
       name: "Trier University",
@@ -71,6 +74,7 @@ import logoSwissNLP from "./assets/organizer-SwissNLP.png";
 
 <OrganizerGroup
   title="Co-organized by"
+  columns={1}
   members={[
     {
       name: "University of Luxembourg",
@@ -78,15 +82,26 @@ import logoSwissNLP from "./assets/organizer-SwissNLP.png";
       logo: logoULU,
       url: "https://www.uni.lu/en/",
     },
+  ]}
+/>
+
+</div>
+
+---
+
+<OrganizerGroup
+  title="Under the Auspices of"
+  columns={2}
+  members={[
     {
       name: "GSCL",
       caption: "German Society for Computational Linguistics & Language Technology",
       logo: logoGSCL,
-      url: "https://www.gscl.org/",
+      url: "https://gscl.org/en/",
     },
     {
       name: "DGfS",
-      caption: "Deutsche Gesellschaft für Sprachwissenschaft",
+      caption: "Special Interest Group on Computational Linguistics of the German Linguistic Society",
       logo: logoDGfS,
       url: "https://dgfs.de/",
     },
@@ -105,7 +120,9 @@ import logoSwissNLP from "./assets/organizer-SwissNLP.png";
   ]}
 />
 
---- 
+
+
+---
 
 <OrganizerGroup
   title="Sponsors"
