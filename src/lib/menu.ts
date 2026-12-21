@@ -55,6 +55,7 @@ async function getCollectionItems(): Promise<MenuItem[]> {
             ...leaf("People", ROUTES.people),
             children: persons.map((p) => leaf(p.data.name, personHref(p.id))),
         },
+        leaf("Publications", ROUTES.publications),
     ];
 }
 

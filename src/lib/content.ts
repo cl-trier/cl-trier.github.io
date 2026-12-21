@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 export const ROUTES = {
     projects: "/projects/",
     people: "/people/",
+    publications: "/publications/",
 };
 
 export const pageHref = (id: string) => (id === "index" ? "/" : `/${id}/`);

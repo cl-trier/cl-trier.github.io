@@ -1,0 +1,19 @@
+---
+import CONFIG from "@content/site/config.json";
+import Article from "@layouts/Article.astro";
+import PublicationList from "@components/PublicationList.astro";
+---
+
+<Article
+    title={`Publications | ${CONFIG.name}`}
+    description={`Research publications by ${CONFIG.name} at ${CONFIG.parentOrganization.name}.`}
+>
+    <h1>Publications</h1>
+    <p>
+        Browse the department's research publications by year, or{' '}
+        <a href="/rss/publications.xml">subscribe to the publications feed</a>.
+    </p>
+    <PublicationList>
+        <h2>Browse publications by year</h2>
+    </PublicationList>
+</Article>
