@@ -30,14 +30,14 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
         data-search-open
         class:list={[
             "not-prose flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white py-2 text-left text-slate-500 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700",
-            compact ? "size-11 sm:w-48 sm:justify-start sm:gap-3 sm:px-3" : "w-full max-w-md gap-3 px-3",
+            compact ? "size-11" : "w-full max-w-md gap-3 px-3",
         ]}
     >
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" />
         </svg>
-        <span class:list={["min-w-0 truncate", compact && "hidden sm:inline"]}>{compact ? "Search site" : `${hint} …`}</span>
+        <span class:list={["min-w-0 truncate", compact && "hidden"]}>{compact ? "Search site" : `${hint} …`}</span>
         <kbd class:list={[
             "ml-auto rounded-md border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-600",
             compact ? "hidden" : "hidden sm:inline",

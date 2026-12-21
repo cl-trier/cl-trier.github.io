@@ -81,21 +81,24 @@ test("every valid non-empty search URL state opens search", async ({ page }) => 
     }
 });
 
-test("inner mobile search is compact and remains clearly labelled", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 844 });
+test("inner search is icon-only and remains clearly labelled at every size", async ({ page }) => {
     await page.goto("/");
     const homepageTrigger = page.getByRole("button", {
         name: "Search pages, people, projects, and publications",
     });
     const homepageWidth = (await homepageTrigger.boundingBox())?.width ?? 0;
 
-    await page.goto("/people/");
-    const innerTrigger = page.getByRole("button", {
-        name: /Search site: Search pages, people, projects, and publications/,
-    });
-    await expect(innerTrigger).toContainText("Search site");
-    const innerWidth = (await innerTrigger.boundingBox())?.width ?? 0;
-    expect(innerWidth).toBeLessThan(homepageWidth / 2);
+    for (const width of [375, 768, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto("/people/");
+        const innerTrigger = page.getByRole("button", {
+            name: /Search site: Search pages, people, projects, and publications/,
+        });
+        const label = innerTrigger.locator("span");
+        await expect(label).toBeHidden();
+        const innerWidth = (await innerTrigger.boundingBox())?.width ?? 0;
+        expect(innerWidth).toBeLessThan(homepageWidth / 2);
+    }
 });
 
 test("cloned results retain logical headings and accessible highlights", async ({ page }) => {
