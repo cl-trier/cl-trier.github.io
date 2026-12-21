@@ -34,19 +34,19 @@ const byYear = Map.groupBy(publications, (publication) => publication.data.year)
     <>
         <slot />
         {compact ? (
-            <ul class="not-prose my-8 flex flex-col gap-6">
+            <ul class="not-prose my-8 flex flex-col gap-8">
                 {publications.map((publication) => (
                     <li><PublicationCard publication={publication} compact headingLevel={3} /></li>
                 ))}
             </ul>
         ) : (
-            <div class="not-prose my-8 flex flex-col gap-10">
+            <div class="not-prose my-8 flex flex-col gap-12">
                 {[...byYear].map(([year, entries]) => (
-                    <section class="grid gap-4 sm:grid-cols-[2rem_1fr] sm:gap-6">
-                        <h3 class="font-sm font-bold text-slate-600 sm:sticky sm:top-4 sm:self-start">
+                    <section class="grid gap-4 sm:grid-cols-[3.5rem_1fr] sm:gap-6">
+                        <h3 class="text-sm font-bold text-slate-600 sm:sticky sm:top-4 sm:self-start">
                             {year}
                         </h3>
-                        <ul class="flex flex-col gap-6 border-l border-slate-200 pl-5">
+                        <ul class="flex flex-col gap-8 border-l border-slate-200 pl-6">
                             {entries.map((publication) => (
                                 <li><PublicationCard publication={publication} /></li>
                             ))}
