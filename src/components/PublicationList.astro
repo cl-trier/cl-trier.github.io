@@ -1,5 +1,5 @@
 ---
-import { getPublications } from "@lib/content";
+import { getPersons, getPublications } from "@lib/content";
 import PublicationCard from "@components/PublicationCard.astro";
 
 interface Props {
@@ -7,11 +7,22 @@ interface Props {
     project?: string;
     limit?: number;
     compact?: boolean;
+    prioritizeTeamAuthors?: boolean;
 }
 
-const { author, project, limit, compact = false } = Astro.props;
+const { author, project, limit, compact = false, prioritizeTeamAuthors = false } = Astro.props;
 
 let publications = await getPublications(author, project);
+if (prioritizeTeamAuthors) {
+    const teamIds = new Set((await getPersons()).map(({ id }) => id));
+    const teamAuthorCount = (publication: (typeof publications)[number]) =>
+        new Set(publication.data.authors.filter((id) => teamIds.has(id))).size;
+    publications.sort(
+        (a, b) => teamAuthorCount(b) - teamAuthorCount(a) ||
+            b.data.year - a.data.year ||
+            a.data.title.localeCompare(b.data.title),
+    );
+}
 if (limit) publications = publications.slice(0, limit);
 
 const byYear = Map.groupBy(publications, (publication) => publication.data.year);

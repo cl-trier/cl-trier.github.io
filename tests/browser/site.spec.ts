@@ -81,17 +81,21 @@ test("KONVENS calls page links to the practical-information section", async ({ p
     await expect(page.locator("#practical-information")).toHaveCount(1);
 });
 
-test("homepage introduces the group and links to compact content previews", async ({ page }) => {
+test("homepage shows all people and prioritizes team publications", async ({ page }) => {
     await page.goto("/");
 
     await expect(page.getByText(/We study how language is used in digital spaces/)).toBeVisible();
     await expect(page.getByText(/currently in development/i)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Browse all projects →" })).toHaveAttribute("href", "/projects/");
-    await expect(page.getByRole("link", { name: "Meet the full team →" })).toHaveAttribute("href", "/people/");
+    await expect(page.getByRole("heading", { name: "People", level: 2 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Meet all people →" })).toHaveAttribute("href", "/people/");
     await expect(page.getByRole("link", { name: "Browse all publications →" })).toHaveAttribute("href", "/publications/");
-    await expect(page.locator("main article[id^='project-']")).toHaveCount(2);
-    await expect(page.locator("main article[id^='person-']")).toHaveCount(4);
+    await expect(page.locator("main article[id^='project-']")).toHaveCount(3);
+    await expect(page.locator("main article[id^='person-']")).toHaveCount(8);
+    await expect(page.locator("main article[id^='person-'] ul[aria-label='Person keywords']")).toHaveCount(8);
+    await expect(page.getByText(/where she studies narratives in Chinese communication/)).toHaveCount(0);
     await expect(page.locator("main article[id^='publication-']")).toHaveCount(4);
+    await expect(page.locator("main article[id^='publication-']").first()).toContainText("Next Reply Prediction X");
 });
 
 test("KONVENS about page shows the highlighted venue in a banner", async ({ page }) => {
