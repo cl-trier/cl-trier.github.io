@@ -77,7 +77,7 @@ const menus = groups.filter((group) => group.length > 0);
             <script>
                 const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
                 const toggle = menu?.querySelector<HTMLButtonElement>("[data-mobile-menu-toggle]");
-                const backdrop = document.querySelector<HTMLElement>("[data-mobile-menu-backdrop]");
+                const backdrop = document.querySelector<HTMLElement>("[data-site-backdrop]");
                 const panel = menu?.querySelector<HTMLElement>("#mobile-menu");
                 const openIcon = menu?.querySelector<SVGElement>("[data-mobile-menu-open-icon]");
                 const closeIcon = menu?.querySelector<SVGElement>("[data-mobile-menu-close-icon]");
@@ -123,16 +123,14 @@ const menus = groups.filter((group) => group.length > 0);
                 new ResizeObserver(positionBackdrop).observe(panel);
 
                 toggle.addEventListener("click", () => {
-                    setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
+                    const open = toggle.getAttribute("aria-expanded") !== "true";
+                    if (open) document.dispatchEvent(new Event("mobile-menu-open"));
+                    setMenuOpen(open);
                 });
                 backdrop.addEventListener("click", () => setMenuOpen(false));
                 menu.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
                     link.addEventListener("click", () => setMenuOpen(false));
                 });
-                document.querySelectorAll<HTMLButtonElement>("[data-search-open]").forEach((button) => {
-                    button.addEventListener("click", () => setMenuOpen(false));
-                });
-
                 document.addEventListener("keydown", (event) => {
                     if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
                         setMenuOpen(false, true);
@@ -158,16 +156,17 @@ const menus = groups.filter((group) => group.length > 0);
                 window.matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
                     if (event.matches) setMenuOpen(false);
                 });
+                document.addEventListener("site-search-open", () => setMenuOpen(false));
             </script>
         </div>
     </div>
-    <div
-        data-mobile-menu-backdrop
-        aria-hidden="true"
-        hidden
-        class="fixed inset-x-0 bottom-0 z-20 cursor-pointer bg-slate-950/10 backdrop-blur-sm"
-    ></div>
 </nav>
+<div
+    data-site-backdrop
+    aria-hidden="true"
+    hidden
+    class="fixed inset-x-0 bottom-0 z-20 cursor-pointer bg-slate-950/10 backdrop-blur-sm"
+></div>
 
 {isHome && (
     <div class="container mx-auto mt-12 px-4 flex justify-center">

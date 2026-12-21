@@ -46,7 +46,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
 
     <dialog
         aria-label="Search"
-        class="not-prose mx-auto mt-[8dvh] mb-auto h-fit max-h-[84dvh] w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl backdrop:bg-slate-900/40 open:flex"
+        class="not-prose fixed inset-x-0 top-24 z-30 m-0 h-fit max-h-[calc(100dvh-8rem)] w-full flex-col overflow-hidden rounded-b-xl border border-slate-200 bg-white shadow-xl open:flex lg:left-1/2 lg:right-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-7.5rem)] lg:w-[calc(100%-2rem)] lg:max-w-3xl lg:-translate-x-1/2 lg:rounded-lg"
     >
         <div class="flex items-center gap-3 border-b border-slate-200 bg-slate-50 p-4">
             <label class="min-w-0 flex-1">
@@ -189,9 +189,11 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
             const results = find<HTMLElement>(this, "[data-search-results]");
             const clear = find<HTMLButtonElement>(this, "[data-search-clear]");
             const openButton = find<HTMLButtonElement>(this, "[data-search-open]");
+            const backdrop = find<HTMLElement>(document, "[data-site-backdrop]");
             const filters = [...this.querySelectorAll<HTMLSelectElement>("[data-search-filter]")];
             const topicFilter = filters.find((filter) => filter.dataset.searchFilter === "topic");
             const url = new URL(window.location.href);
+            const desktop = window.matchMedia("(min-width: 1024px)");
             let groups: {
                 group: Element;
                 items: Element[];
@@ -282,8 +284,21 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 update();
             };
 
+            const positionBackdrop = () => {
+                if (!dialog.open) return;
+                // desktop: the panel floats inside the backdrop, which starts below the navbar and its
+                // bottom margin, so the clear band above it stays vertically centered on the navbar
+                const nav = document.querySelector("nav");
+                const top = desktop.matches && nav
+                    ? nav.getBoundingClientRect().bottom + parseFloat(getComputedStyle(nav).marginBottom)
+                    : dialog.getBoundingClientRect().bottom;
+                backdrop.style.top = `${Math.max(0, top)}px`;
+            };
             const openSearch = () => {
-                dialog.showModal();
+                document.dispatchEvent(new Event("site-search-open"));
+                dialog.show();
+                positionBackdrop();
+                backdrop.hidden = false;
                 input.focus();
                 input.select();
                 loadIndex().then(update).catch(() => {
@@ -291,15 +306,28 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                     results.replaceChildren(status);
                 });
             };
+            new ResizeObserver(positionBackdrop).observe(dialog);
+            desktop.addEventListener("change", positionBackdrop);
 
             openButton.addEventListener("click", openSearch);
+            backdrop.addEventListener("click", () => {
+                if (dialog.open) dialog.close();
+            });
+            document.addEventListener("mobile-menu-open", () => {
+                if (dialog.open) dialog.close();
+            });
             openButton.setAttribute("aria-keyshortcuts", "/");
             find(this, "[data-search-close]").addEventListener("click", () => dialog.close());
             clear.addEventListener("click", () => {
                 reset();
                 input.focus();
             });
-            dialog.addEventListener("close", reset);
+            dialog.addEventListener("close", () => {
+                reset();
+                if (document.querySelector<HTMLElement>("#mobile-menu")?.hidden !== false) {
+                    backdrop.hidden = true;
+                }
+            });
             input.addEventListener("input", update);
             filters.forEach((filter) => filter.addEventListener("change", update));
             dialog.addEventListener("keydown", (event) => {
@@ -351,14 +379,6 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 else input.focus();
             });
 
-            dialog.addEventListener("click", (event) => {
-                // a click on the backdrop targets the dialog itself, outside its box
-                const box = dialog.getBoundingClientRect();
-                const outside =
-                    event.clientX < box.left || event.clientX > box.right ||
-                    event.clientY < box.top || event.clientY > box.bottom;
-                if (event.target === dialog && outside) dialog.close();
-            });
             // close when following a result, also for links within the current page
             results.addEventListener("click", (event) => {
                 if (

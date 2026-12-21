@@ -354,7 +354,7 @@ test("mobile navigation dismisses from its backdrop, links, and Escape", async (
 
     const menu = page.locator("[data-mobile-menu]");
     const toggle = menu.locator("[data-mobile-menu-toggle]");
-    const backdrop = page.locator("[data-mobile-menu-backdrop]");
+    const backdrop = page.locator("[data-site-backdrop]");
 
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -389,8 +389,25 @@ test("mobile navigation dismisses from its backdrop, links, and Escape", async (
     expect((await search.boundingBox())?.x).toBe(searchPosition?.x);
     await search.click();
     await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
-    await page.getByRole("dialog", { name: "Search" }).getByRole("button", { name: /close/i }).click();
+    const searchDialog = page.getByRole("dialog", { name: "Search" });
+    await expect(searchDialog).toBeVisible();
+    const searchDialogBox = await searchDialog.boundingBox();
+    const searchBackdropBox = await backdrop.boundingBox();
+    expect(searchDialogBox?.x).toBe(0);
+    expect(searchDialogBox?.width).toBe(375);
+    expect(searchBackdropBox?.y).toBeCloseTo(
+        (searchDialogBox?.y ?? 0) + (searchDialogBox?.height ?? 0),
+        0,
+    );
+
+    await page.locator("[data-mobile-menu-toggle]").click();
+    await expect(searchDialog).toBeHidden();
+    await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "true");
+    await search.click();
+    await expect(searchDialog).toBeVisible();
+    await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "false");
+    await backdrop.click({ position: { x: 8, y: 200 } });
+    await expect(searchDialog).toBeHidden();
 
     await page.locator("[data-mobile-menu-toggle]").click();
     await page.getByRole("link", { name: "Calls for Participation", exact: true }).click();
@@ -420,6 +437,28 @@ test("search opens, receives focus, and closes with the keyboard", async ({ page
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
+});
+
+test("desktop search backdrop covers the side gutters", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/konvens-2027/calls/");
+
+    await page.locator("[data-search-open]").click();
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    const backdrop = page.locator("[data-site-backdrop]");
+    const dialogBox = await dialog.boundingBox();
+    const backdropBox = await backdrop.boundingBox();
+
+    expect(dialogBox?.x).toBeGreaterThan(0);
+    expect(backdropBox?.x).toBe(0);
+    expect(backdropBox?.width).toBe(1280);
+    const navBox = await page.getByRole("navigation", { name: "Primary navigation" }).boundingBox();
+    const navBottom = (navBox?.y ?? 0) + (navBox?.height ?? 0);
+    // the clear band above the backdrop is centered on the navbar
+    expect(backdropBox?.y).toBeCloseTo(navBottom + (navBox?.y ?? 0), 0);
+
+    await backdrop.click({ position: { x: 8, y: 20 } });
+    await expect(dialog).toBeHidden();
 });
 
 test("search filters publications by year, person, project, and topic", async ({ page }) => {
