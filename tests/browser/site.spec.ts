@@ -468,6 +468,13 @@ test("desktop search backdrop covers the side gutters", async ({ page }) => {
     const navBottom = (navBox?.y ?? 0) + (navBox?.height ?? 0);
     // the clear band above the backdrop is centered on the navbar
     expect(backdropBox?.y).toBeCloseTo(navBottom + (navBox?.y ?? 0), 0);
+    // the dialog is a tray joined to the navbar band, with the card inset 32px from the sides and bottom
+    expect(dialogBox?.y).toBeCloseTo(backdropBox?.y ?? 0, 0);
+    const cardBox = await dialog.locator("> div").first().boundingBox();
+    expect((cardBox?.x ?? 0) - (dialogBox?.x ?? 0)).toBe(32);
+    expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0) - ((cardBox?.x ?? 0) + (cardBox?.width ?? 0))).toBe(32);
+    expect((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0) - ((cardBox?.y ?? 0) + (cardBox?.height ?? 0))).toBe(32);
+    expect((cardBox?.y ?? 0) - ((navBox?.y ?? 0) + (navBox?.height ?? 0))).toBe(32);
 
     await backdrop.click({ position: { x: 8, y: 20 } });
     await expect(dialog).toBeHidden();

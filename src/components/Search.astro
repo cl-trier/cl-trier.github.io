@@ -46,9 +46,11 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
 
     <dialog
         aria-label="Search"
-        class="not-prose fixed inset-x-0 top-24 z-30 m-0 h-fit max-h-[calc(100dvh-8rem)] w-full flex-col overflow-hidden rounded-b-xl border border-slate-200 bg-white shadow-xl open:flex lg:left-1/2 lg:right-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-7.5rem)] lg:w-[calc(100%-2rem)] lg:max-w-3xl lg:-translate-x-1/2 lg:rounded-lg"
+        class="not-prose fixed inset-x-0 top-24 z-30 m-0 h-fit max-h-[calc(100dvh-8rem)] w-full flex-col overflow-hidden rounded-b-xl bg-white shadow-xl open:flex lg:left-1/2 lg:right-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-7.5rem)] lg:w-[calc(100%-2rem)] lg:max-w-[52rem] lg:-translate-x-1/2 lg:px-8 lg:pb-8 lg:pt-4"
     >
-        <div class="flex items-center gap-3 border-b border-slate-200 bg-slate-50 p-4">
+        <!-- desktop: the dialog is a white tray joined to the navbar band, this is the card inside it -->
+        <div class="flex min-h-0 flex-1 flex-col overflow-hidden lg:overflow-visible">
+        <div class="flex items-center gap-3 p-4 lg:p-0 lg:pb-4">
             <label class="min-w-0 flex-1">
                 <span class="sr-only">{hint}</span>
                 <input
@@ -67,7 +69,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 close <kbd class="ml-1 hidden rounded-md border border-slate-300 bg-white px-1 font-mono text-xs sm:inline">esc</kbd>
             </button>
         </div>
-        <div class="grid grid-cols-2 gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 px-4 pb-3 sm:grid-cols-4 lg:p-0 lg:pb-4">
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
                 Year
                 <select data-search-filter="year" aria-label="Filter by publication year" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
@@ -97,8 +99,9 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 </select>
             </label>
         </div>
-        <div data-search-results class="flex min-h-0 flex-1 flex-col gap-10 overflow-y-auto p-4 pb-8">
+        <div data-search-results class="flex min-h-0 flex-1 flex-col gap-10 overflow-y-auto p-4 pb-8 lg:-mx-2 lg:p-0 lg:px-2 lg:pt-2">
             <p role="status" data-search-status data-hint={hint} class="relative shrink-0 text-xs text-slate-500">{hint}</p>
+        </div>
         </div>
     </dialog>
 
