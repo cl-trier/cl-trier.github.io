@@ -361,12 +361,18 @@ test("mobile navigation dismisses from its backdrop, links, and Escape", async (
     await expect(backdrop).toBeVisible();
     await expect(menu.locator("#mobile-menu")).toBeVisible();
     await expect(page.locator("html")).toHaveClass(/overflow-hidden/);
-    expect(await page.locator("nav > div").first().evaluate((row) => {
+    const navRow = page.locator("nav > div").first();
+    expect(await navRow.evaluate((row) => {
         const rect = row.getBoundingClientRect();
         return row.contains(document.elementFromPoint(rect.left + 4, rect.top + 4));
     })).toBe(true);
+    const panelBox = await menu.locator("#mobile-menu").boundingBox();
+    const backdropBox = await backdrop.boundingBox();
+    expect(panelBox?.x).toBe(0);
+    expect(panelBox?.width).toBe(375);
+    expect(backdropBox?.y).toBeCloseTo((panelBox?.y ?? 0) + (panelBox?.height ?? 0), 0);
 
-    await backdrop.click({ position: { x: 8, y: 700 } });
+    await backdrop.click({ position: { x: 8, y: 200 } });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(menu.locator("#mobile-menu")).toBeHidden();
     await expect(page.locator("html")).not.toHaveClass(/overflow-hidden/);
