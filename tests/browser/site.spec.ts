@@ -222,7 +222,7 @@ test("topic tags are lowercase and include all topics with merged labels", async
     }
 
     await page.goto("/");
-    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByRole("button", { name: /^Search site:/ }).click();
     const topic = page.getByLabel("Filter by topic");
     for (const value of ["multilingual-nlp", "psychometrics", "social-simulation"]) {
         await expect(topic.locator(`option[value="${value}"]`)).toHaveCount(1);
@@ -241,7 +241,7 @@ test("homepage and search use curated person keywords", async ({ page }) => {
     await expect(page.locator("#person-christoph-hau")).not.toContainText("narrative analysis");
     await expect(page.locator("#person-simon-werner")).not.toContainText("knowledge graphs");
 
-    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByRole("button", { name: /^Search site:/ }).click();
     await page.getByLabel("Filter by topic").selectOption("social-simulation");
     await expect(page.getByRole("dialog", { name: "Search" }).locator("[data-search-results]")).toContainText("Nils Schwager");
     await expect(page.getByRole("dialog", { name: "Search" }).locator("[data-search-results]")).toContainText("EMO-SCI");
@@ -431,7 +431,7 @@ test("search opens, receives focus, and closes with the keyboard", async ({ page
     await page.goto("/");
 
     const dialog = page.getByRole("dialog", { name: "Search" });
-    const trigger = page.getByRole("button", { name: /Search pages, people, projects, and publications/ });
+    const trigger = page.getByRole("button", { name: /^Search site:/ });
     const input = page.getByRole("searchbox");
 
     await page.keyboard.press("/");
@@ -482,7 +482,7 @@ test("desktop search backdrop covers the side gutters", async ({ page }) => {
 
 test("search filters publications by year, person, project, and topic", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByRole("button", { name: /^Search site:/ }).click();
 
     const dialog = page.getByRole("dialog", { name: "Search" });
     const input = page.getByRole("searchbox");
@@ -518,7 +518,7 @@ test("closing search clears its URL state", async ({ page }) => {
 
     await page.reload();
     await expect(dialog).not.toBeVisible();
-    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByRole("button", { name: /^Search site:/ }).click();
     await expect(dialog.getByRole("searchbox")).toHaveValue("");
     await expect(dialog.getByLabel("Filter by topic")).toHaveValue("");
 });
@@ -526,7 +526,7 @@ test("closing search clears its URL state", async ({ page }) => {
 test("search result count scrolls with the results", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
-    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByRole("button", { name: /^Search site:/ }).click();
 
     const dialog = page.getByRole("dialog", { name: "Search" });
     const results = dialog.locator("[data-search-results]");

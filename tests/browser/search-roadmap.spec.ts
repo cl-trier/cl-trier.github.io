@@ -29,7 +29,7 @@ test("search cards are generated once and the index is lazy-loaded", async ({ pa
     await page.goto("/");
     expect(requests).toHaveLength(0);
 
-    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByRole("button", { name: /^Search site:/ }).click();
     await expect.poll(() => requests.length).toBe(1);
     await page.getByRole("searchbox").fill("empirical realism");
     await expect(page.getByRole("dialog", { name: "Search" }).getByRole("status")).toContainText("1 result");
@@ -49,6 +49,7 @@ test("search retries after a transient index failure", async ({ page }) => {
     await page.goto("/");
     const trigger = page.getByRole("button", {
         name: "Search pages, people, projects, and publications",
+        exact: true,
     });
     await trigger.click();
     await expect(page.getByRole("dialog").getByRole("status")).toContainText("temporarily unavailable");
@@ -85,6 +86,7 @@ test("inner search is icon-only and remains clearly labelled at every size", asy
     await page.goto("/");
     const homepageTrigger = page.getByRole("button", {
         name: "Search pages, people, projects, and publications",
+        exact: true,
     });
     const homepageWidth = (await homepageTrigger.boundingBox())?.width ?? 0;
 
