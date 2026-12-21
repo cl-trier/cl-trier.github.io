@@ -40,7 +40,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Check deployed endpoints
         run: |
           curl --fail --retry 5 --retry-delay 3 "${{ steps.deployment.outputs.page_url }}"
