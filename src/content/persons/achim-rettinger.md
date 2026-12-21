@@ -1,6 +1,6 @@
 ---
 name: "Achim Rettinger"
-position: "Chair of Computational Linguistics"
+position: "Department Chair"
 image: "portraits/achim-rettinger.jpg"
 links:
   - label: "E-Mail"
