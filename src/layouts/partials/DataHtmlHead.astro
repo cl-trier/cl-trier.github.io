@@ -10,6 +10,9 @@ interface Props {
 const { title, description, noindex = false } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = Astro.url.pathname === "/"
+    ? new URL("/og/index.png", Astro.site)
+    : new URL(`/og${Astro.url.pathname.replace(/\/$/, "")}.png`, Astro.site);
 ---
 
 <head>
@@ -18,6 +21,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
     <link rel="canonical" href={canonicalURL} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="People | Computational Linguistics Trier" href="/rss/people.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Projects | Computational Linguistics Trier" href="/rss/projects.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Publications | Computational Linguistics Trier" href="/rss/publications.xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -34,5 +40,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={CONFIG.name} />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:image" content={ogImageURL} />
 </head>

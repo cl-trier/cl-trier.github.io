@@ -49,6 +49,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             <path d="m20 20-4-4" />
         </svg>
         <span class="min-w-0 truncate">{hint} …</span>
+        <kbd class="ml-auto hidden rounded border border-slate-300 px-1.5 font-mono text-xs text-slate-400 sm:inline">/</kbd>
     </button>
 
     <dialog
@@ -67,6 +68,9 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                     class="w-full border-b-2 border-l-2 border-slate-400 bg-transparent px-2 py-2 italic outline-none placeholder:text-slate-400 focus:border-cyan-500"
                 />
             </label>
+            <button type="button" data-search-clear class="hidden cursor-pointer text-sm text-slate-500 hover:text-slate-900" aria-label="Clear search">
+                clear
+            </button>
             <button type="button" data-search-close class="cursor-pointer text-sm text-slate-500 hover:text-slate-900">
                 close <kbd class="ml-1 hidden rounded border border-slate-300 px-1 font-mono text-xs sm:inline">esc</kbd>
             </button>
@@ -175,6 +179,9 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             const status = find<HTMLElement>(this, "[data-search-status]");
             const results = find<HTMLElement>(this, "[data-search-results]");
             const template = find<HTMLTemplateElement>(this, "template[data-search-index]");
+            const clear = find<HTMLButtonElement>(this, "[data-search-clear]");
+            const openButton = find<HTMLButtonElement>(this, "[data-search-open]");
+            const url = new URL(window.location.href);
 
             // normalized text of every item, computed once
             const groups = [...template.content.querySelectorAll("[data-search-group]")].map((group) => ({
@@ -187,6 +194,11 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             const update = () => {
                 const terms = getSearchTerms(input.value);
                 let total = 0;
+                const query = input.value.trim();
+                if (query) url.searchParams.set("q", query);
+                else url.searchParams.delete("q");
+                window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+                clear.classList.toggle("hidden", query.length === 0);
 
                 const sections = terms.length === 0 ? [] : groups.flatMap(({ group, texts }) => {
                     const matched = texts.map((text) => matchesAll(text, terms));
@@ -217,8 +229,32 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 input.focus();
                 input.select();
             });
+            openButton.setAttribute("aria-keyshortcuts", "/");
             find(this, "[data-search-close]").addEventListener("click", () => dialog.close());
+            clear.addEventListener("click", () => {
+                input.value = "";
+                update();
+                input.focus();
+            });
             input.addEventListener("input", update);
+
+            document.addEventListener("keydown", (event) => {
+                const target = event.target;
+                const typing = target instanceof HTMLElement && (
+                    target.matches("input, textarea, select") || target.isContentEditable
+                );
+                if (event.key === "/" && !typing && !dialog.open) {
+                    event.preventDefault();
+                    dialog.showModal();
+                    input.focus();
+                    input.select();
+                }
+            });
+
+            const initialQuery = url.searchParams.get("q");
+            if (initialQuery) {
+                input.value = initialQuery;
+            }
 
             dialog.addEventListener("click", (event) => {
                 // a click on the backdrop targets the dialog itself, outside its box
