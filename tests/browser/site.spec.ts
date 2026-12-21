@@ -320,11 +320,11 @@ test("mobile navigation works with the keyboard", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 844 });
     await page.goto("/");
 
-    const menu = page.locator("nav[aria-label='Primary navigation'] details");
-    const summary = menu.locator("summary");
-    await summary.focus();
+    const menu = page.locator("[data-mobile-menu]");
+    const toggle = menu.locator("[data-mobile-menu-toggle]");
+    await toggle.focus();
     await page.keyboard.press("Enter");
-    await expect(menu).toHaveJSProperty("open", true);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     await page.keyboard.press("Tab");
     const focusIsInsideMenu = await menu.locator("a").evaluateAll((links) =>
@@ -343,9 +343,52 @@ test("mobile navigation works with the keyboard", async ({ page }) => {
     await expect(submenuToggle).toHaveAttribute("aria-expanded", "false");
     await menu.locator("a").first().focus();
     await page.keyboard.press("Shift+Tab");
-    await expect(summary).toBeFocused();
+    await expect(toggle).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(menu).toHaveJSProperty("open", false);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("mobile navigation dismisses from its backdrop, links, and Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 844 });
+    await page.goto("/");
+
+    const menu = page.locator("[data-mobile-menu]");
+    const toggle = menu.locator("[data-mobile-menu-toggle]");
+    const backdrop = page.locator("[data-mobile-menu-backdrop]");
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(backdrop).toBeVisible();
+    await expect(menu.locator("#mobile-menu")).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/overflow-hidden/);
+    expect(await page.locator("nav > div").first().evaluate((row) => {
+        const rect = row.getBoundingClientRect();
+        return row.contains(document.elementFromPoint(rect.left + 4, rect.top + 4));
+    })).toBe(true);
+
+    await backdrop.click({ position: { x: 8, y: 700 } });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(menu.locator("#mobile-menu")).toBeHidden();
+    await expect(page.locator("html")).not.toHaveClass(/overflow-hidden/);
+
+    await toggle.click();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toBeFocused();
+
+    await page.goto("/konvens-2027/calls/");
+    const search = page.locator("[data-search-open]").first();
+    const searchPosition = await search.boundingBox();
+    await page.locator("[data-mobile-menu-toggle]").click();
+    expect((await search.boundingBox())?.x).toBe(searchPosition?.x);
+    await search.click();
+    await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
+    await page.getByRole("dialog", { name: "Search" }).getByRole("button", { name: /close/i }).click();
+
+    await page.locator("[data-mobile-menu-toggle]").click();
+    await page.getByRole("link", { name: "Calls for Participation", exact: true }).click();
+    await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("search opens, receives focus, and closes with the keyboard", async ({ page }) => {
