@@ -237,6 +237,12 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 input.focus();
             });
             input.addEventListener("input", update);
+            dialog.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    dialog.close();
+                }
+            });
 
             document.addEventListener("keydown", (event) => {
                 const target = event.target;

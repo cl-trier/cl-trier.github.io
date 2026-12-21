@@ -15,7 +15,7 @@ const menus = groups.filter((group) => group.length > 0);
 ---
 
 <nav aria-label="Primary navigation" class="container relative mx-auto px-4 my-6">
-    <div class="flex items-center justify-between gap-1 md:gap-12">
+    <div class="flex items-center justify-between gap-1 lg:gap-12">
         {section ? (
             <div class="flex min-w-0 flex-col">
                 <a class="text-lg font-bold" href={section.href}>{section.label}</a>
@@ -30,7 +30,7 @@ const menus = groups.filter((group) => group.length > 0);
 
         <div class="flex min-w-0 items-center gap-8">
             <!-- desktop: in a row, horizontally scrollable within a section -->
-            <div class:list={["hidden md:flex min-w-0 items-center gap-8", { "overflow-x-auto": section }]}>
+            <div class:list={["hidden lg:flex min-w-0 items-center gap-8", { "overflow-x-auto": section }]}>
                 {menus.map((items, i) => (
                     <>
                         {i > 0 && <span class="text-slate-300" aria-hidden="true">|</span>}
@@ -39,7 +39,7 @@ const menus = groups.filter((group) => group.length > 0);
                 ))}
             </div>
 
-            <details class="group/mobile-menu shrink-0 md:hidden">
+            <details class="group/mobile-menu shrink-0 lg:hidden">
                 <summary
                     aria-controls="mobile-menu"
                     class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 bg-white px-3 font-medium text-slate-800 shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 [&::-webkit-details-marker]:hidden"
