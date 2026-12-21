@@ -42,7 +42,7 @@ const menus = groups.filter((group) => group.length > 0);
                 ))}
             </div>
 
-            {!isHome && <Search compact />}
+            <Search compact />
 
             <div data-mobile-menu class="shrink-0 lg:hidden">
                 <button
@@ -170,6 +170,6 @@ const menus = groups.filter((group) => group.length > 0);
 
 {isHome && (
     <div class="container mx-auto mt-12 px-4 flex justify-center">
-        <Search />
+        <Search proxy />
     </div>
 )}

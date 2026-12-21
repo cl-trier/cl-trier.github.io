@@ -4,9 +4,11 @@ import { canonicalTopics, formatTopic, SEARCH_TYPES } from "@lib/search";
 
 interface Props {
     compact?: boolean;
+    proxy?: boolean; // only a button that opens the page's other search (the one in the navbar), without a dialog of its own
 }
 
-const { compact = false } = Astro.props;
+const { compact = false, proxy = false } = Astro.props;
+const Root = proxy ? "div" : "site-search";
 
 const [persons, projects, publications] = await Promise.all([
     getPersons(),
@@ -22,12 +24,13 @@ const topics = canonicalTopics([
 const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYPES).map((label) => label.toLowerCase()))}`;
 ---
 
-<site-search class="contents" data-index-url="/search-index.json">
+<Root class="contents" data-index-url="/search-index.json">
     <button
         type="button"
         aria-haspopup="dialog"
         aria-label={compact ? `Search site: ${hint}` : hint}
-        data-search-open
+        data-search-open={!proxy}
+        data-search-proxy={proxy}
         class:list={[
             "not-prose flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white py-2 text-left text-slate-500 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700",
             compact ? "size-11" : "w-full max-w-md gap-3 px-3",
@@ -44,7 +47,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
         ]}>/</kbd>
     </button>
 
-    <dialog
+    {!proxy && <dialog
         aria-label="Search"
         class="not-prose fixed inset-x-0 top-24 z-30 m-0 h-fit max-h-[calc(100dvh-8rem)] w-full flex-col overflow-hidden rounded-b-xl bg-white open:flex lg:left-1/2 lg:right-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-7.5rem)] lg:w-[calc(100%-2rem)] lg:max-w-[52rem] lg:-translate-x-1/2 lg:px-8 lg:pb-8 lg:pt-4"
     >
@@ -103,9 +106,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
             <p role="status" data-search-status data-hint={hint.toLowerCase()} class="relative shrink-0 text-xs text-slate-500">{hint.toLowerCase()}</p>
         </div>
         </div>
-    </dialog>
-
-</site-search>
+    </dialog>}
+</Root>
 
 <style is:global>
     html:has(site-search dialog[open]) {
@@ -121,6 +123,13 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
 </style>
 
 <script>
+    // the proxy button of the home page opens the search of the navbar
+    document.querySelectorAll("[data-search-proxy]").forEach((button) => {
+        button.addEventListener("click", () => {
+            document.querySelector<HTMLButtonElement>("nav [data-search-open]")?.click();
+        });
+    });
+
     import { findMatches, getSearchTerms, matchesAll, normalize } from "@lib/search";
 
     const MARK_CLASS = "bg-amber-200 text-slate-950";
