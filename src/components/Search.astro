@@ -100,8 +100,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
         aria-haspopup="dialog"
         data-search-open
         class:list={[
-            // styled like the search input of the dialog, to invite typing
-            "not-prose flex w-full max-w-md min-w-0 cursor-pointer items-center gap-3 border-b-2 border-l-2 border-slate-400 px-3 py-2 text-left italic text-slate-500 hover:border-cyan-500 hover:text-slate-900 focus-visible:border-cyan-500 focus-visible:text-slate-900 focus-visible:outline-none",
+            "not-prose flex min-h-11 w-full max-w-md min-w-0 cursor-pointer items-center gap-3 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-slate-500 shadow-sm hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700",
             className,
         ]}
     >
@@ -110,57 +109,57 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             <path d="m20 20-4-4" />
         </svg>
         <span class="min-w-0 truncate">{hint} …</span>
-        <kbd class="ml-auto hidden rounded border border-slate-300 px-1.5 font-mono text-xs text-slate-600 sm:inline">/</kbd>
+        <kbd class="ml-auto hidden rounded-md border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-600 sm:inline">/</kbd>
     </button>
 
     <dialog
         aria-label="Search"
-        class="not-prose mx-auto mt-[8dvh] mb-auto h-fit max-h-[84dvh] w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden bg-white shadow-xl backdrop:bg-slate-900/40 open:flex"
+        class="not-prose mx-auto mt-[8dvh] mb-auto h-fit max-h-[84dvh] w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl backdrop:bg-slate-900/40 open:flex"
     >
-        <div class="flex items-center gap-4 border-b border-slate-200 p-4">
+        <div class="flex items-center gap-3 border-b border-slate-200 bg-slate-50 p-4">
             <label class="min-w-0 flex-1">
                 <span class="sr-only">{hint}</span>
                 <input
                     type="search"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="search"
+                    placeholder="Search"
                     data-search-input
-                    class="w-full border-b-2 border-l-2 border-slate-400 bg-transparent px-2 py-2 italic outline-none placeholder:text-slate-500 focus:border-cyan-500"
+                    class="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm outline-none placeholder:text-slate-500 hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200"
                 />
             </label>
-            <button type="button" data-search-clear class="hidden cursor-pointer text-sm text-slate-500 hover:text-slate-900" aria-label="Clear search and filters">
+            <button type="button" data-search-clear class="hidden min-h-11 cursor-pointer rounded-md px-3 text-sm text-slate-600 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" aria-label="Clear search and filters">
                 clear
             </button>
-            <button type="button" data-search-close class="cursor-pointer text-sm text-slate-500 hover:text-slate-900">
-                close <kbd class="ml-1 hidden rounded border border-slate-300 px-1 font-mono text-xs sm:inline">esc</kbd>
+            <button type="button" data-search-close class="min-h-11 cursor-pointer rounded-md px-3 text-sm text-slate-600 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700">
+                close <kbd class="ml-1 hidden rounded-md border border-slate-300 bg-white px-1 font-mono text-xs sm:inline">esc</kbd>
             </button>
         </div>
-        <div class="grid grid-cols-2 gap-3 border-b border-slate-200 px-4 py-3 sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:grid-cols-4">
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
                 Year
-                <select data-search-filter="year" aria-label="Filter by publication year" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-none border-b-2 border-l-2 border-slate-400 bg-transparent px-2 py-2 pr-8 text-sm text-slate-900 outline-none hover:border-cyan-500 focus:border-cyan-500">
+                <select data-search-filter="year" aria-label="Filter by publication year" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
                     <option value="">Any year</option>
                     {years.map((year) => <option value={year}>{year}</option>)}
                 </select>
             </label>
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
                 Person
-                <select data-search-filter="person" aria-label="Filter by person" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-none border-b-2 border-l-2 border-slate-400 bg-transparent px-2 py-2 pr-8 text-sm text-slate-900 outline-none hover:border-cyan-500 focus:border-cyan-500">
+                <select data-search-filter="person" aria-label="Filter by person" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
                     <option value="">Any person</option>
                     {persons.map((person) => <option value={person.id}>{person.data.name}</option>)}
                 </select>
             </label>
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
                 Project
-                <select data-search-filter="project" aria-label="Filter by project" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-none border-b-2 border-l-2 border-slate-400 bg-transparent px-2 py-2 pr-8 text-sm text-slate-900 outline-none hover:border-cyan-500 focus:border-cyan-500">
+                <select data-search-filter="project" aria-label="Filter by project" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
                     <option value="">Any project</option>
                     {projects.map((project) => <option value={project.id}>{project.data.shortTitle}</option>)}
                 </select>
             </label>
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
                 Topic
-                <select data-search-filter="topic" aria-label="Filter by topic" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-none border-b-2 border-l-2 border-slate-400 bg-transparent px-2 py-2 pr-8 text-sm text-slate-900 outline-none hover:border-cyan-500 focus:border-cyan-500">
+                <select data-search-filter="topic" aria-label="Filter by topic" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
                     <option value="">Any topic</option>
                     {topics.map((topic) => <option value={topic}>{formatTopic(topic)}</option>)}
                 </select>
