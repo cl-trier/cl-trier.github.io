@@ -61,19 +61,21 @@ const displayedTopics = canonicalTopics(topics);
         <span class="italic">{venue}</span>
     </div>
     {(projectEntry || displayedTopics.length > 0) && (
-        <ul class="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600" aria-label="Publication project and topics">
+        <div class="flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600">
             {projectEntry && (
-                <li>
-                    <a
-                        class="inline-flex rounded-full bg-slate-800 px-2 py-1 leading-tight font-medium text-white hover:bg-slate-700"
-                        href={projectHref(projectEntry.id)}
-                    >{projectEntry.data.shortTitle}</a>
-                </li>
+                <a
+                    class="inline-flex rounded-full bg-slate-800 px-2 py-1 leading-tight font-medium text-white hover:bg-slate-700"
+                    href={projectHref(projectEntry.id)}
+                >{projectEntry.data.shortTitle}</a>
             )}
-            {displayedTopics.map((topic) => (
-                <li><TopicTag topic={topic} /></li>
-            ))}
-        </ul>
+            {displayedTopics.length > 0 && (
+                <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Publication topics">
+                    {displayedTopics.map((topic) => (
+                        <li><TopicTag topic={topic} /></li>
+                    ))}
+                </ul>
+            )}
+        </div>
     )}
     {resources.length > 0 && (
         <ul class="flex flex-wrap gap-4 text-sm">
