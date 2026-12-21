@@ -8,55 +8,132 @@ interface Props {
 }
 
 const { items, vertical = false } = Astro.props;
+const submenuId = (href: string) => `mobile-submenu-${encodeURIComponent(href)}`;
 ---
 
 <ul class:list={["flex", vertical ? "flex-col gap-2" : "gap-8 whitespace-nowrap"]}>
     {items.map((item, index) => (
         <li class:list={{ "relative group": !vertical }}>
-            <NavLink href={item.href}>
-                <span class="inline-flex items-center gap-1.5">
-                    {item.label}
-                    {item.children.length > 0 && !vertical && (
-                        <svg
-                            aria-hidden="true"
-                            class="size-3.5 text-slate-500"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
+            {vertical && item.children.length > 0 ? (
+                <>
+                    <div class="flex items-center gap-1">
+                        <NavLink
+                            href={item.href}
+                            class="min-h-11 flex-1 rounded-md px-3 py-2.5"
                         >
-                            <path
-                                fill-rule="evenodd"
-                                d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z"
-                                clip-rule="evenodd"
-                            />
-                        </svg>
-                    )}
-                </span>
-            </NavLink>
-            {item.children.length > 0 && (
-                <ul
-                    class:list={[
-                        "flex-col gap-2",
-                        vertical
-                            ? "flex mt-2 pl-4"
-                            : [
-                                  "absolute top-full z-50 hidden min-w-48 max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain rounded-md border border-slate-200 bg-white p-2 shadow-lg group-hover:flex group-focus-within:flex",
-                                  index === items.length - 1 ? "right-0" : "left-0",
-                              ],
-                    ]}
-                >
-                    {item.children.map((child) => (
-                        <li>
-                            <NavLink
-                                href={child.href}
-                                class={vertical
-                                    ? "text-sm block px-2"
-                                    : "text-sm block rounded px-3 py-3 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"}
+                            {item.label}
+                        </NavLink>
+                        <button
+                            type="button"
+                            aria-label={`${item.label} pages`}
+                            aria-expanded="false"
+                            aria-controls={submenuId(item.href)}
+                            data-submenu-toggle
+                            class="flex size-11 cursor-pointer items-center justify-center rounded-md hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+                        >
+                            <svg
+                                aria-hidden="true"
+                                class="size-4 text-slate-600 transition-transform"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
                             >
-                                {child.label}
-                            </NavLink>
-                        </li>
-                    ))}
-                </ul>
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+                    <ul
+                        id={submenuId(item.href)}
+                        hidden
+                        class="mobile-submenu mt-1 flex-col gap-1 pl-3"
+                    >
+                        {item.children.map((child) => (
+                            <li>
+                                <NavLink
+                                    href={child.href}
+                                    class="block min-h-11 rounded-md px-3 py-2.5 text-sm"
+                                >
+                                    {child.label}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ) : (
+                <>
+                    <NavLink
+                        href={item.href}
+                        class={vertical ? "block min-h-11 rounded-md px-3 py-2.5" : undefined}
+                    >
+                        <span class="inline-flex items-center gap-1.5">
+                            {item.label}
+                            {item.children.length > 0 && !vertical && (
+                                <svg
+                                    aria-hidden="true"
+                                    class="size-3.5 text-slate-500"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            )}
+                        </span>
+                    </NavLink>
+                    {item.children.length > 0 && (
+                        <ul
+                            class:list={[
+                                "flex-col gap-2",
+                                "absolute top-full z-50 hidden min-w-48 max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain rounded-md border border-slate-200 bg-white p-2 group-hover:flex group-focus-within:flex",
+                                index === items.length - 1 ? "right-0" : "left-0",
+                            ]}
+                        >
+                            {item.children.map((child) => (
+                                <li>
+                                    <NavLink
+                                        href={child.href}
+                                        class="text-sm block rounded px-3 py-3 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+                                    >
+                                        {child.label}
+                                    </NavLink>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <style>
+                            .mobile-submenu:not([hidden]) {
+                                display: flex;
+                            }
+
+                            [data-submenu-toggle][aria-expanded="true"] svg {
+                                transform: rotate(180deg);
+                            }
+                        </style>
+
+                        <script>
+                            document.querySelectorAll<HTMLButtonElement>("[data-submenu-toggle]").forEach((toggle) => {
+                                const id = toggle.getAttribute("aria-controls");
+                                const submenu = id ? document.getElementById(id) : null;
+
+                                if (!(submenu instanceof HTMLUListElement)) {
+                                    throw new Error(`Mobile navigation submenu not found: ${id ?? "(missing id)"}`);
+                                }
+
+                                toggle.addEventListener("click", () => {
+                                    const expanded = toggle.getAttribute("aria-expanded") === "true";
+                                    toggle.setAttribute("aria-expanded", String(!expanded));
+                                    submenu.hidden = expanded;
+                                });
+                            });
+                        </script>
+                    )}
+                </>
             )}
         </li>
     ))}

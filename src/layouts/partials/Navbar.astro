@@ -14,7 +14,7 @@ const groups = section
 const menus = groups.filter((group) => group.length > 0);
 ---
 
-<nav class="container relative mx-auto px-4 my-6">
+<nav aria-label="Primary navigation" class="container relative mx-auto px-4 my-6">
     <div class="flex gap-12 items-center justify-between">
         {section ? (
             <div class="flex shrink-0 flex-col">
@@ -36,9 +36,23 @@ const menus = groups.filter((group) => group.length > 0);
                 ))}
             </div>
 
-            <details class="md:hidden">
-                <summary class="cursor-pointer list-none hover:underline underline-offset-4 [&::-webkit-details-marker]:hidden">Menu</summary>
-                <div class="absolute inset-x-0 top-full z-20 mt-2 flex flex-col gap-4 bg-slate-100 p-4">
+            <details class="group/mobile-menu md:hidden">
+                <summary
+                    aria-controls="mobile-menu"
+                    class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 bg-white px-3 font-medium text-slate-800 shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 [&::-webkit-details-marker]:hidden"
+                >
+                    <svg aria-hidden="true" class="size-4 group-open/mobile-menu:hidden" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M3 5.5h14v1.5H3zm0 4h14V11H3zm0 4h14V15H3z" />
+                    </svg>
+                    <svg aria-hidden="true" class="hidden size-4 group-open/mobile-menu:block" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="m5.22 6.28 1.06-1.06L10 8.94l3.72-3.72 1.06 1.06L11.06 10l3.72 3.72-1.06 1.06L10 11.06l-3.72 3.72-1.06-1.06L8.94 10z" />
+                    </svg>
+                    Menu
+                </summary>
+                <div
+                    id="mobile-menu"
+                    class="absolute inset-x-0 top-full z-20 mt-2 flex max-h-[calc(100dvh-8rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-md border border-slate-200 bg-slate-100 p-3 shadow-lg"
+                >
                     {menus.map((items, i) => (
                         <>
                             {i > 0 && <hr class="border-slate-300" />}
