@@ -55,13 +55,13 @@ The file name (without `.md` or `.mdx`) is the record ID. Page, person and proje
 
 Project `contact` and `involved` values, and a publication's optional `project`, must refer to existing record IDs. Publication author values can be person IDs (to link to profiles) or names for co-authors without a profile. Publication `link` is optional.
 
-People can define optional `keywords` to summarize their expertise. These are shown on the homepage and included in the global topic filter.
+People can define optional `keywords` to summarize their expertise. The site extracts these directly from each person's frontmatter for the homepage and global topic filter, so the curated list remains authoritative even if Astro's collection cache is stale. Omit the field or use an empty list for no keywords.
 
-Projects and publications can also define `topics` (for example, `language-models` or `social-media`) for the global search filters. Their optional `resources` list supports typed links:
+Projects and publications can also define `topics` (for example, `synthetic-text` or `multilingual-nlp`) for the global search filters. Their optional `resources` list supports typed links:
 
 ```yaml
 topics:
-  - language-models
+  - synthetic-text
 resources:
   - type: dataset
     label: Dataset
@@ -69,6 +69,10 @@ resources:
 ```
 
 Resource types are `paper`, `dataset`, `code`, `project`, and `other`. Use verified public URLs; publication `link` and the publication's `project` reference continue to provide its paper and project-page links.
+
+All tags in records are available on cards and in topic filters. Spaces and hyphens are treated equivalently, and `explainable-ai` is grouped under `interpretability`.
+
+The homepage publication preview prioritizes exact main-venue names ACL, EMNLP, NAACL, EACL, AACL, and COLING, then the number of people with profiles, then year. LREC, LREC-COLING, workshop, and Findings labels are not treated as flagship venues.
 
 Page records use their path under `src/content/pages/` as their URL. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, or `draft: true` to hide it from navigation and search and mark it `noindex`.
 

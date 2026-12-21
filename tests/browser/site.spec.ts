@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { isFlagshipVenue } from "../../src/lib/publications";
 
 const dist = path.resolve("dist");
 
@@ -22,6 +23,16 @@ function routeFor(file: string): string {
 const routes = htmlFiles(dist).map(routeFor).sort();
 const viewportWidths = [320, 375, 768, 1024, 1280];
 const accessibilityTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"];
+
+test("flagship venue preference excludes LREC and workshops", () => {
+    expect(isFlagshipVenue(" EMNLP ")).toBe(true);
+    expect(isFlagshipVenue("ACL")).toBe(true);
+    expect(isFlagshipVenue("COLING")).toBe(true);
+    expect(isFlagshipVenue("LREC")).toBe(false);
+    expect(isFlagshipVenue("LREC-COLING")).toBe(false);
+    expect(isFlagshipVenue("WNUT @ EMNLP")).toBe(false);
+    expect(isFlagshipVenue("Findings of EMNLP")).toBe(false);
+});
 
 async function expectNoAxeViolations(page: Page) {
     const results = await new AxeBuilder({ page }).withTags(accessibilityTags).analyze();
@@ -95,7 +106,93 @@ test("homepage shows all people and prioritizes team publications", async ({ pag
     await expect(page.locator("main article[id^='person-'] ul[aria-label='Person keywords']")).toHaveCount(8);
     await expect(page.getByText(/where she studies narratives in Chinese communication/)).toHaveCount(0);
     await expect(page.locator("main article[id^='publication-']")).toHaveCount(4);
-    await expect(page.locator("main article[id^='publication-']").first()).toContainText("Next Reply Prediction X");
+    expect(await page.locator("main article[id^='publication-']").evaluateAll((cards) => cards.map((card) => card.id))).toEqual([
+        "publication-2026--dont-trust-generative-agents",
+        "publication-2025--fingerprinting-llms",
+        "publication-2026--next-reply-prediction-x",
+        "publication-2026--unsampled-truth",
+    ]);
+});
+
+test("homepage people form two columns on desktop and one on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+
+    const positions = await page.locator("main article[id^='person-']").evaluateAll((cards) =>
+        cards.map((card) => {
+            const rect = card.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        }),
+    );
+    expect(positions).toHaveLength(8);
+    expect(new Set(positions.map(({ left }) => left)).size).toBe(2);
+    expect(new Set(positions.map(({ top }) => top)).size).toBe(4);
+    expect(positions[1].left - positions[0].right).toBeGreaterThanOrEqual(32);
+    expect(positions[2].top - Math.max(positions[0].bottom, positions[1].bottom)).toBeGreaterThanOrEqual(40);
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    const mobileColumns = await page.locator("main article[id^='person-']").evaluateAll((cards) =>
+        new Set(cards.map((card) => card.getBoundingClientRect().left)).size,
+    );
+    expect(mobileColumns).toBe(1);
+});
+
+test("homepage people show text beside portraits on desktop and mobile", async ({ page }) => {
+    for (const width of [1280, 375, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+        const cards = page.locator("main article[id^='person-']");
+        for (const card of await cards.all()) {
+            const image = await card.locator("img").boundingBox();
+            const header = await card.locator("header").boundingBox();
+            expect(image).not.toBeNull();
+            expect(header).not.toBeNull();
+            expect(header!.x).toBeGreaterThanOrEqual(image!.x + image!.width);
+            expect(header!.y).toBeLessThan(image!.y + image!.height);
+        }
+        const layout = await page.evaluate(() => ({
+            width: document.documentElement.clientWidth,
+            content: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+        }));
+        expect(layout.content).toBeLessThanOrEqual(layout.width);
+    }
+});
+
+test("topic tags are lowercase and include all topics with merged labels", async ({ page }) => {
+    for (const route of ["/", "/projects/", "/publications/"]) {
+        await page.goto(route);
+        const tags = await page.locator("main ul[aria-label='Person keywords'] li, main ul[aria-label='Project topics'] li, main ul[aria-label='Publication topics'] li").allTextContents();
+        expect(tags.length).toBeGreaterThan(0);
+        for (const tag of tags) {
+            expect(tag).toBe(tag.toLowerCase());
+            expect(tag).not.toBe("explainable ai");
+        }
+    }
+
+    await page.goto("/");
+    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    const topic = page.getByLabel("Filter by topic");
+    for (const value of ["multilingual-nlp", "psychometrics", "social-simulation"]) {
+        await expect(topic.locator(`option[value="${value}"]`)).toHaveCount(1);
+    }
+    await expect(topic.locator('option[value="explainable-ai"]')).toHaveCount(0);
+    await expect(topic.locator('option[value="interpretability"]')).toHaveText("interpretability");
+    await topic.selectOption("interpretability");
+    await expect(page.getByRole("dialog", { name: "Search" }).locator("[data-search-results]")).toContainText("Simon Werner");
+});
+
+test("homepage and search use curated person keywords", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.locator("#person-nils-schwager")).toContainText("social simulation");
+    await expect(page.locator("#project-2026--emosci")).toContainText("social simulation");
+    await expect(page.locator("#person-christoph-hau")).not.toContainText("narrative analysis");
+    await expect(page.locator("#person-simon-werner")).not.toContainText("knowledge graphs");
+
+    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+    await page.getByLabel("Filter by topic").selectOption("social-simulation");
+    await expect(page.getByRole("dialog", { name: "Search" }).locator("[data-search-results]")).toContainText("Nils Schwager");
+    await expect(page.getByRole("dialog", { name: "Search" }).locator("[data-search-results]")).toContainText("EMO-SCI");
 });
 
 test("KONVENS about page shows the highlighted venue in a banner", async ({ page }) => {
@@ -212,7 +309,7 @@ test("search filters publications by year, person, project, and topic", async ({
     await dialog.getByLabel("Filter by publication year").selectOption("2026");
     await dialog.getByLabel("Filter by person").selectOption("simon-muenker");
     await dialog.getByLabel("Filter by project").selectOption("2023--twon");
-    await dialog.getByLabel("Filter by topic").selectOption("model-evaluation");
+    await dialog.getByLabel("Filter by topic").selectOption("social-simulation");
 
     await expect(results.getByText(/Don't Trust Generative Agents to Mimic Communication/)).toBeVisible();
     await expect(dialog.getByRole("status")).toContainText("1 result");

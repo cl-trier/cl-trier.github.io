@@ -1,5 +1,6 @@
 ---
 import { getPersons, getPublications } from "@lib/content";
+import { isFlagshipVenue } from "@lib/publications";
 import PublicationCard from "@components/PublicationCard.astro";
 
 interface Props {
@@ -18,7 +19,8 @@ if (prioritizeTeamAuthors) {
     const teamAuthorCount = (publication: (typeof publications)[number]) =>
         new Set(publication.data.authors.filter((id) => teamIds.has(id))).size;
     publications.sort(
-        (a, b) => teamAuthorCount(b) - teamAuthorCount(a) ||
+        (a, b) => Number(isFlagshipVenue(b.data.venue)) - Number(isFlagshipVenue(a.data.venue)) ||
+            teamAuthorCount(b) - teamAuthorCount(a) ||
             b.data.year - a.data.year ||
             a.data.title.localeCompare(b.data.title),
     );
