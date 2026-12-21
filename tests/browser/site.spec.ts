@@ -193,10 +193,14 @@ test("homepage people show text beside portraits on desktop and mobile", async (
         for (const card of await cards.all()) {
             const image = await card.locator("img").boundingBox();
             const header = await card.locator("header").boundingBox();
+            const keywords = await card.locator("ul[aria-label='Person keywords']").boundingBox();
             expect(image).not.toBeNull();
             expect(header).not.toBeNull();
+            expect(keywords).not.toBeNull();
             expect(header!.x).toBeGreaterThanOrEqual(image!.x + image!.width);
             expect(header!.y).toBeLessThan(image!.y + image!.height);
+            expect(keywords!.x).toBeGreaterThanOrEqual(image!.x + image!.width);
+            expect(keywords!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
         }
         const layout = await page.evaluate(() => ({
             width: document.documentElement.clientWidth,

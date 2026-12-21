@@ -81,8 +81,8 @@ const profile = headingLevel === 1;
             )}
         </div>
     ) : (
-        <div class:list={[compact ? "contents" : "flex min-w-0 flex-col gap-4"]}>
-            <header class:list={["space-y-1", compact && "self-center"]}>
+        <div class:list={["flex min-w-0 flex-col", compact ? "gap-3" : "gap-4"]}>
+            <header class="space-y-1">
                 {headingLevel === 2 ? (
                 <h2 class="text-lg font-bold">
                     <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
@@ -114,10 +114,7 @@ const profile = headingLevel === 1;
                 </div>
             )}
             {displayedKeywords.length > 0 && (
-                <ul class:list={[
-                    "flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600",
-                    compact && "col-span-2",
-                ]} aria-label="Person keywords">
+                <ul class="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600" aria-label="Person keywords">
                     {displayedKeywords.map((keyword) => (
                         <li><TopicTag topic={keyword} /></li>
                     ))}
