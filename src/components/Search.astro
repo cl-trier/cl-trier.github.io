@@ -47,6 +47,10 @@ for (const project of projects) {
     }
 }
 
+for (const person of persons) {
+    person.data.keywords.forEach((topic) => topicsByPerson.get(person.id)?.add(topic));
+}
+
 for (const publication of publications) {
     for (const id of publication.data.authors) {
         publication.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
@@ -83,6 +87,7 @@ const facetsFor = (entry: CollectionEntry<SearchType>) => {
 
 const years = [...new Set(publications.map(({ data }) => data.year))].sort((a, b) => b - a);
 const topics = [...new Set([
+    ...persons.flatMap(({ data }) => data.keywords),
     ...projects.flatMap(({ data }) => data.topics),
     ...publications.flatMap(({ data }) => data.topics),
 ])].sort();
@@ -183,7 +188,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                             data-search-facet-topic={facetsFor(entry).topic.join(" ")}
                         >
                             {entry.collection === "pages" && <PageCard page={entry} />}
-                            {entry.collection === "persons" && <PersonCard person={entry} />}
+                            {entry.collection === "persons" && <PersonCard person={entry} keywords={entry.data.keywords} />}
                             {entry.collection === "projects" && <ProjectCard project={entry} />}
                             {entry.collection === "publications" && <PublicationCard publication={entry} />}
                         </li>

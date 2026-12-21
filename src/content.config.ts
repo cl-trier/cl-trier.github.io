@@ -16,7 +16,7 @@ export const collections = {
         }),
     }),
 
-    // meta: image, name, position, links | content: person introduction
+    // meta: image, name, position, links, keywords | content: person introduction
     persons: defineCollection({
         loader: glob({ base: './src/content/persons', pattern: '**/*.{md,mdx}' }),
         schema: ({ image }) => z.object({
@@ -27,6 +27,7 @@ export const collections = {
                 label: z.string(),
                 url: z.string(),
             })).default([]),
+            keywords: z.array(z.string()).default([]),
         }),
     }),
 

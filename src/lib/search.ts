@@ -17,11 +17,24 @@ export type Range = [start: number, end: number];
 export const formatTopic = (topic: string) => ({
     "computational-social-science": "Computational social science",
     "discourse-analysis": "Discourse analysis",
+    "explainable-ai": "Explainable AI",
+    "knowledge-graphs": "Knowledge graphs",
+    "knowledge-representation": "Knowledge representation",
     "language-models": "Language models",
+    "machine-learning": "Machine learning",
     "model-evaluation": "Model evaluation",
+    "multimodal-representation": "Multimodal representation",
     "multilingual-nlp": "Multilingual NLP",
+    "narrative-analysis": "Narrative analysis",
+    "natural-language-processing": "Natural language processing",
+    "natural-language-understanding": "Natural language understanding",
+    "quantitative-linguistics": "Quantitative linguistics",
     "social-media": "Social media",
+    "social-simulation": "Social simulation",
     "synthetic-text": "Synthetic text",
+    "psychometrics": "Psychometrics",
+    "argumentation": "Argumentation",
+    "interpretability": "Interpretability",
 }[topic] ?? topic.replaceAll("-", " "));
 
 // normalizes per character, so every normalized character maps back to its source range [start, end)

@@ -55,6 +55,8 @@ The file name (without `.md` or `.mdx`) is the record ID. Page, person and proje
 
 Project `contact` and `involved` values, and a publication's optional `project`, must refer to existing record IDs. Publication author values can be person IDs (to link to profiles) or names for co-authors without a profile. Publication `link` is optional.
 
+People can define optional `keywords` to summarize their expertise. These are shown on the homepage and included in the global topic filter.
+
 Projects and publications can also define `topics` (for example, `language-models` or `social-media`) for the global search filters. Their optional `resources` list supports typed links:
 
 ```yaml

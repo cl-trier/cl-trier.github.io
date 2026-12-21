@@ -3,14 +3,16 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { Image } from "astro:assets";
 import { personHref } from "@lib/content";
+import { formatTopic } from "@lib/search";
 
 interface Props {
     person: CollectionEntry<"persons">;
     headingLevel?: 1 | 2 | 3;
     compact?: boolean;
+    keywords?: string[];
 }
 
-const { person, headingLevel = 3, compact = false } = Astro.props;
+const { person, headingLevel = 3, compact = false, keywords = [] } = Astro.props;
 const { name, position, image, links } = person.data;
 const { Content } = await render(person);
 ---
@@ -42,9 +44,18 @@ const { Content } = await render(person);
             )}
             <p class="text-sm text-slate-500">{position}</p>
         </header>
-        <div class:list={["prose prose-sm", { "line-clamp-2": compact }]}>
-            <Content />
-        </div>
+        {!compact && (
+            <div class="prose prose-sm">
+                <Content />
+            </div>
+        )}
+        {keywords.length > 0 && (
+            <ul class="flex flex-wrap gap-2 text-xs text-slate-600" aria-label="Person keywords">
+                {keywords.map((keyword) => (
+                    <li class="rounded-full bg-slate-100 px-2 py-1">{formatTopic(keyword)}</li>
+                ))}
+            </ul>
+        )}
         {!compact && links.length > 0 && (
             <ul class="flex flex-wrap gap-4 text-sm">
                 {links.map((link) => (
