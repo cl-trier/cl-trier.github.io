@@ -12,6 +12,7 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "check:content": "node scripts/validate-content.mjs",
+    "check:external-links": "npm run build && node scripts/check-external-links.mjs",
     "check:structured-data": "node scripts/check-structured-data.mjs",
     "check:links": "npm run build && node scripts/check-links.mjs",
     "check": "npm run check:content && npm run build && node scripts/check-links.mjs && npm run check:structured-data && npm run test:browser:built",

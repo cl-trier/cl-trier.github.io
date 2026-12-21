@@ -26,7 +26,7 @@ npm run check
 
 This validates content references, runs Astro diagnostics and a production build, checks built HTML for broken internal links and assets, then runs the browser suite against the local production preview. The suite smoke-tests every generated HTML route, checks for horizontal overflow at 320, 375, 768, 1024 and 1280 CSS pixels, exercises the mobile menu and search with the keyboard, and runs axe accessibility checks for each route. Those checks include heading structure, image alternatives, and color contrast.
 
-The browser suite only visits the local preview. It does not check the availability of external websites; external-link checks should remain a separate, non-blocking task because third-party uptime is outside this project's control.
+The browser suite only visits the local preview. It does not check the availability of external websites; external-link checks are a separate, non-blocking task (`npm run check:external-links`, scheduled weekly in `.github/workflows/external-links.yml`) because third-party uptime is outside this project's control.
 
 Other useful commands:
 
@@ -35,6 +35,7 @@ Other useful commands:
 | `npm run check:content` | Validate required content fields and references |
 | `npm run build` | Run Astro diagnostics and generate the production site in `dist/` |
 | `npm run check:links` | Build the site and check its internal links and assets |
+| `npm run check:external-links` | Build the site and check that external URLs respond (also runs weekly in CI and opens an issue on failures) |
 | `npm run test:browser` | Build the site and run route, responsive, keyboard, and accessibility browser checks |
 | `npm run preview` | Preview the production build locally |
 
