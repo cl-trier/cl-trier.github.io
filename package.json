@@ -8,7 +8,9 @@
     "build": "astro check && astro build",
     "check:content": "node scripts/validate-content.mjs",
     "check:links": "npm run build && node scripts/check-links.mjs",
-    "check": "npm run check:content && npm run build && node scripts/check-links.mjs",
+    "check": "npm run check:content && npm run build && node scripts/check-links.mjs && npm run test:browser:built",
+    "test:browser": "npm run build && playwright test",
+    "test:browser:built": "playwright test",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -24,6 +26,8 @@
     "@astrojs/check": "^0.9.10",
     "@astrojs/markdown-satteri": "^0.4.2",
     "@astrojs/mdx": "^8.0.2",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.3.3",
     "js-yaml": "^5.6.1"

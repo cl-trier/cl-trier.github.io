@@ -1,6 +1,8 @@
 # build/tmp 
 dist/
 tmp/
+playwright-report/
+test-results/
 
 # generated types
 .astro/

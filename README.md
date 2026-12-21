@@ -20,19 +20,25 @@ Astro serves the site at <http://localhost:4321/> and reloads content and code c
 Before opening a pull request, run:
 
 ```sh
+npx playwright install chromium
 npm run check
 ```
 
-This validates content references, runs Astro diagnostics and a production build, then checks built HTML for broken internal links and assets. Other useful commands:
+This validates content references, runs Astro diagnostics and a production build, checks built HTML for broken internal links and assets, then runs the browser suite against the local production preview. The suite smoke-tests every generated HTML route, checks for horizontal overflow at 320, 375, 768, 1024 and 1280 CSS pixels, exercises the mobile menu and search with the keyboard, and runs axe accessibility checks for each route. Those checks include heading structure, image alternatives, and color contrast.
+
+The browser suite only visits the local preview. It does not check the availability of external websites; external-link checks should remain a separate, non-blocking task because third-party uptime is outside this project's control.
+
+Other useful commands:
 
 | Command | Purpose |
 | --- | --- |
 | `npm run check:content` | Validate required content fields and references |
 | `npm run build` | Run Astro diagnostics and generate the production site in `dist/` |
 | `npm run check:links` | Build the site and check its internal links and assets |
+| `npm run test:browser` | Build the site and run route, responsive, keyboard, and accessibility browser checks |
 | `npm run preview` | Preview the production build locally |
 
-For browser changes, also preview the site at 320, 375, 768, 1024 and 1280 CSS pixels wide. Check for horizontal overflow, use the mobile menu with a keyboard, and verify that search can be opened, focused, and closed with Escape. Check page landmarks, heading order, link names and image alternative text. These browser checks are currently manual; `npm run check` does not run an accessibility or responsive browser suite.
+The browser suite runs in CI as part of `npm run check`. For local browser checks, install Chromium once with `npx playwright install chromium`.
 
 ## Editing content
 
