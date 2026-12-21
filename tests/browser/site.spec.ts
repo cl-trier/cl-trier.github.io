@@ -348,6 +348,18 @@ test("mobile navigation works with the keyboard", async ({ page }) => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
+test("primary navbar keeps a consistent height across pages", async ({ page }) => {
+    for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const heights = [];
+        for (const route of ["/", "/konvens-2027/calls/"]) {
+            await page.goto(route);
+            heights.push((await page.getByRole("navigation", { name: "Primary navigation" }).boundingBox())?.height);
+        }
+        expect(heights).toEqual([56, 56]);
+    }
+});
+
 test("mobile navigation dismisses from its backdrop, links, and Escape", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 844 });
     await page.goto("/");

@@ -17,8 +17,8 @@ const groups = section
 const menus = groups.filter((group) => group.length > 0);
 ---
 
-<nav aria-label="Primary navigation" class="container relative isolate z-40 mx-auto px-4 my-6">
-    <div class="relative z-30 flex items-center justify-between gap-1 lg:gap-12">
+<nav aria-label="Primary navigation" class="container relative isolate z-40 mx-auto my-6 h-14 px-4 lg:my-4">
+    <div class="relative z-30 flex h-full items-center justify-between gap-1 lg:gap-12">
         {section ? (
             <div class="flex min-w-0 flex-col">
                 <a class="text-lg font-bold" href={section.href}>{section.label}</a>
@@ -64,7 +64,7 @@ const menus = groups.filter((group) => group.length > 0);
                 <div
                     id="mobile-menu"
                     hidden
-                    class="fixed inset-x-0 top-[5.75rem] z-30 max-h-[calc(100dvh-8rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-b-xl border border-white/80 bg-white p-3 shadow-2xl ring-1 ring-slate-950/10"
+                    class="fixed inset-x-0 top-24 z-30 max-h-[calc(100dvh-8rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-b-xl border border-white/80 bg-white p-3 shadow-2xl ring-1 ring-slate-950/10"
                 >
                     {menus.map((items, i) => (
                         <>
