@@ -1,0 +1,101 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPages, getPersons, getProjects, getPublications } from "@lib/content";
+import { canonicalTopics, SEARCH_TYPES, type SearchType } from "@lib/search";
+import PageCard from "@components/PageCard.astro";
+import PersonCard from "@components/PersonCard.astro";
+import ProjectCard from "@components/ProjectCard.astro";
+import PublicationCard from "@components/PublicationCard.astro";
+
+const sources: { [T in SearchType]: () => Promise<CollectionEntry<T>[]> } = {
+    pages: async () => (await getPages()).filter(({ data }) => !data.draft),
+    persons: () => getPersons(),
+    projects: () => getProjects(),
+    publications: () => getPublications(),
+};
+
+const groups = await Promise.all(
+    (Object.keys(SEARCH_TYPES) as SearchType[]).map(async (type) => ({
+        label: SEARCH_TYPES[type],
+        entries: await sources[type](),
+    }))
+);
+
+const [persons, projects, publications] = await Promise.all([
+    getPersons(),
+    getProjects(),
+    getPublications(),
+]);
+const personIds = new Set(persons.map(({ id }) => id));
+const projectIdsByPerson = new Map(persons.map(({ id }) => [id, new Set<string>()]));
+const topicsByPerson = new Map(persons.map(({ id }) => [id, new Set<string>()]));
+
+for (const project of projects) {
+    const involved = new Set([project.data.contact.id, ...project.data.involved.map(({ id }) => id)]);
+    for (const id of involved) {
+        projectIdsByPerson.get(id)?.add(project.id);
+        project.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
+    }
+}
+for (const person of persons) {
+    person.data.keywords.forEach((topic) => topicsByPerson.get(person.id)?.add(topic));
+}
+for (const publication of publications) {
+    for (const id of publication.data.authors) {
+        publication.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
+    }
+}
+
+const facetsFor = (entry: CollectionEntry<SearchType>) => {
+    switch (entry.collection) {
+        case "persons":
+            return {
+                year: [],
+                person: [entry.id],
+                project: [...(projectIdsByPerson.get(entry.id) ?? [])],
+                topic: canonicalTopics([...(topicsByPerson.get(entry.id) ?? [])]),
+            };
+        case "projects":
+            return {
+                year: [],
+                person: [...new Set([entry.data.contact.id, ...entry.data.involved.map(({ id }) => id)])],
+                project: [entry.id],
+                topic: canonicalTopics(entry.data.topics),
+            };
+        case "publications":
+            return {
+                year: [String(entry.data.year)],
+                person: entry.data.authors.filter((id) => personIds.has(id)),
+                project: entry.data.project ? [entry.data.project.id] : [],
+                topic: canonicalTopics(entry.data.topics),
+            };
+        default:
+            return { year: [], person: [], project: [], topic: [] };
+    }
+};
+---
+
+{groups.map(({ label, entries }) => (
+    <section data-search-group class="flex flex-col gap-6">
+        <h2 class="flex items-baseline gap-2 border-b border-slate-200 pb-1 text-sm font-semibold tracking-wide text-slate-500 uppercase">
+            {label}
+            <span data-search-count class="font-normal"></span>
+        </h2>
+        <ul class="flex flex-col gap-8">
+            {entries.map((entry) => (
+                <li
+                    data-search-item
+                    data-search-facet-year={facetsFor(entry).year.join(" ")}
+                    data-search-facet-person={facetsFor(entry).person.join(" ")}
+                    data-search-facet-project={facetsFor(entry).project.join(" ")}
+                    data-search-facet-topic={facetsFor(entry).topic.join(" ")}
+                >
+                    {entry.collection === "pages" && <PageCard page={entry} />}
+                    {entry.collection === "persons" && <PersonCard person={entry} keywords={entry.data.keywords} />}
+                    {entry.collection === "projects" && <ProjectCard project={entry} />}
+                    {entry.collection === "publications" && <PublicationCard publication={entry} headingLevel={3} />}
+                </li>
+            ))}
+        </ul>
+    </section>
+))}

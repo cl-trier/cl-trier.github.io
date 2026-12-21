@@ -2,13 +2,19 @@
   "name": "cl-trier.github.io",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "npm@11.21.1",
+  "engines": {
+    "node": ">=22.23.4 <25",
+    "npm": ">=11.21.1"
+  },
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
     "check:content": "node scripts/validate-content.mjs",
+    "check:structured-data": "node scripts/check-structured-data.mjs",
     "check:links": "npm run build && node scripts/check-links.mjs",
-    "check": "npm run check:content && npm run build && node scripts/check-links.mjs && npm run test:browser:built",
+    "check": "npm run check:content && npm run build && node scripts/check-links.mjs && npm run check:structured-data && npm run test:browser:built",
     "test:browser": "npm run build && playwright test",
     "test:browser:built": "playwright test",
     "preview": "astro preview",
@@ -18,18 +24,21 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.3.5",
-    "tailwindcss": "^4.3.3",
+    "astro": "^7.5.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-satteri": "^0.4.2",
-    "@astrojs/mdx": "^8.0.2",
+    "@astrojs/mdx": "^8.2.0",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
-    "@tailwindcss/typography": "^0.5.15",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
     "js-yaml": "^5.6.1"
+  },
+  "overrides": {
+    "postcss-selector-parser": "6.1.5"
   }
 }

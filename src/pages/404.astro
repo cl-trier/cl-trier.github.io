@@ -4,6 +4,35 @@ import Article from "@layouts/Article.astro";
 
 <Article title="Page not found | Computational Linguistics Trier" description="The requested page could not be found." noindex>
     <h1>Page not found</h1>
-    <p>The requested page does not exist or may have moved.</p>
+    <p class="text-lg">The requested page does not exist or may have moved.</p>
+
+    <section aria-labelledby="not-found-search-heading" class="not-prose my-8 rounded-md border border-slate-200 bg-slate-50 p-5 sm:p-6">
+        <h2 id="not-found-search-heading" class="text-xl font-bold">Start with search</h2>
+        <p class="mt-2 text-slate-700">Search by topic, person, project, publication, or page title.</p>
+        <button
+            type="button"
+            data-not-found-search
+            class="mt-4 min-h-11 w-full rounded-md bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 sm:w-auto"
+        >
+            Search the site
+        </button>
+    </section>
+
+    <section aria-labelledby="not-found-destinations-heading">
+        <h2 id="not-found-destinations-heading">Or go directly to</h2>
+        <ul class="grid list-none grid-cols-1 gap-3 pl-0 sm:grid-cols-2">
+            <li><a class="flex min-h-12 items-center rounded-md border border-slate-300 px-4 py-3 font-semibold no-underline hover:bg-slate-100" href="/projects/">Projects</a></li>
+            <li><a class="flex min-h-12 items-center rounded-md border border-slate-300 px-4 py-3 font-semibold no-underline hover:bg-slate-100" href="/people/">People</a></li>
+            <li><a class="flex min-h-12 items-center rounded-md border border-slate-300 px-4 py-3 font-semibold no-underline hover:bg-slate-100" href="/publications/">Publications</a></li>
+            <li><a class="flex min-h-12 items-center rounded-md border border-slate-300 px-4 py-3 font-semibold no-underline hover:bg-slate-100" href="/konvens-2027/">KONVENS 2027</a></li>
+        </ul>
+    </section>
+
     <p><a href="/">Return to the department homepage</a></p>
 </Article>
+
+<script>
+    document.querySelector<HTMLButtonElement>("[data-not-found-search]")?.addEventListener("click", () => {
+        document.querySelector<HTMLButtonElement>("[data-search-open]")?.click();
+    });
+</script>

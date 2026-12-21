@@ -1,115 +1,47 @@
 ---
-// global search: a trigger button opening an overlay that shows the cards of all matching items
-// usage: <Search /> searches everything; <Search types={["persons", "publications"]} /> only the given types, in that order
-import type { CollectionEntry } from "astro:content";
-import { getPages, getPersons, getProjects, getPublications } from "@lib/content";
-import { canonicalTopics, formatTopic, SEARCH_TYPES, type SearchType } from "@lib/search";
-import PageCard from "@components/PageCard.astro";
-import PersonCard from "@components/PersonCard.astro";
-import ProjectCard from "@components/ProjectCard.astro";
-import PublicationCard from "@components/PublicationCard.astro";
+import { getPersons, getProjects, getPublications } from "@lib/content";
+import { canonicalTopics, formatTopic, SEARCH_TYPES } from "@lib/search";
 
 interface Props {
-    types?: SearchType[];
-    class?: string; // classes of the trigger button
+    compact?: boolean;
 }
 
-const { types = Object.keys(SEARCH_TYPES) as SearchType[], class: className } = Astro.props;
-
-const sources: { [T in SearchType]: () => Promise<CollectionEntry<T>[]> } = {
-    pages: async () => (await getPages()).filter(({ data }) => !data.draft),
-    persons: () => getPersons(),
-    projects: () => getProjects(),
-    publications: () => getPublications(),
-};
-
-const groups = await Promise.all(
-    types.map(async (type) => {
-        const entries: CollectionEntry<SearchType>[] = await sources[type]();
-        return { label: SEARCH_TYPES[type], entries };
-    })
-);
+const { compact = false } = Astro.props;
 
 const [persons, projects, publications] = await Promise.all([
     getPersons(),
     getProjects(),
     getPublications(),
 ]);
-const personIds = new Set(persons.map(({ id }) => id));
-const projectIdsByPerson = new Map(persons.map(({ id }) => [id, new Set<string>()]));
-const topicsByPerson = new Map(persons.map(({ id }) => [id, new Set<string>()]));
-
-for (const project of projects) {
-    const involved = new Set([project.data.contact.id, ...project.data.involved.map(({ id }) => id)]);
-    for (const id of involved) {
-        projectIdsByPerson.get(id)?.add(project.id);
-        project.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
-    }
-}
-
-for (const person of persons) {
-    person.data.keywords.forEach((topic) => topicsByPerson.get(person.id)?.add(topic));
-}
-
-for (const publication of publications) {
-    for (const id of publication.data.authors) {
-        publication.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
-    }
-}
-
-const facetsFor = (entry: CollectionEntry<SearchType>) => {
-    switch (entry.collection) {
-        case "persons":
-            return {
-                year: [],
-                person: [entry.id],
-                project: [...(projectIdsByPerson.get(entry.id) ?? [])],
-                topic: canonicalTopics([...(topicsByPerson.get(entry.id) ?? [])]),
-            };
-        case "projects":
-            return {
-                year: [],
-                person: [...new Set([entry.data.contact.id, ...entry.data.involved.map(({ id }) => id)])],
-                project: [entry.id],
-                topic: canonicalTopics(entry.data.topics),
-            };
-        case "publications":
-            return {
-                year: [String(entry.data.year)],
-                person: entry.data.authors.filter((id) => personIds.has(id)),
-                project: entry.data.project ? [entry.data.project.id] : [],
-                topic: canonicalTopics(entry.data.topics),
-            };
-        default:
-            return { year: [], person: [], project: [], topic: [] };
-    }
-};
-
 const years = [...new Set(publications.map(({ data }) => data.year))].sort((a, b) => b - a);
 const topics = canonicalTopics([
     ...persons.flatMap(({ data }) => data.keywords),
     ...projects.flatMap(({ data }) => data.topics),
     ...publications.flatMap(({ data }) => data.topics),
 ]).sort();
-const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) => label.toLowerCase()))}`;
+const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYPES).map((label) => label.toLowerCase()))}`;
 ---
 
-<site-search class="contents">
+<site-search class="contents" data-index-url="/search-index.json">
     <button
         type="button"
         aria-haspopup="dialog"
+        aria-label={compact ? `Search site: ${hint}` : hint}
         data-search-open
         class:list={[
-            "not-prose flex min-h-11 w-full max-w-md min-w-0 cursor-pointer items-center gap-3 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-slate-500 shadow-sm hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700",
-            className,
+            "not-prose flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-slate-500 shadow-sm hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700",
+            compact ? "w-auto sm:w-48 sm:gap-3" : "w-full max-w-md gap-3",
         ]}
     >
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" />
         </svg>
-        <span class="min-w-0 truncate">{hint} …</span>
-        <kbd class="ml-auto hidden rounded-md border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-600 sm:inline">/</kbd>
+        <span class="min-w-0 truncate">{compact ? "Search site" : `${hint} …`}</span>
+        <kbd class:list={[
+            "ml-auto rounded-md border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-600",
+            compact ? "hidden" : "hidden sm:inline",
+        ]}>/</kbd>
     </button>
 
     <dialog
@@ -170,33 +102,6 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
         </div>
     </dialog>
 
-    <!-- inert: the cards are cloned into the results when they match, so their ids and images never clash with or load on the page -->
-    <template data-search-index>
-        {groups.map(({ label, entries }) => (
-            <section data-search-group class="flex flex-col gap-6">
-                <h2 class="flex items-baseline gap-2 border-b border-slate-200 pb-1 text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                    {label}
-                    <span data-search-count class="font-normal"></span>
-                </h2>
-                <ul class="flex flex-col gap-8">
-                    {entries.map((entry) => (
-                        <li
-                            data-search-item
-                            data-search-facet-year={facetsFor(entry).year.join(" ")}
-                            data-search-facet-person={facetsFor(entry).person.join(" ")}
-                            data-search-facet-project={facetsFor(entry).project.join(" ")}
-                            data-search-facet-topic={facetsFor(entry).topic.join(" ")}
-                        >
-                            {entry.collection === "pages" && <PageCard page={entry} />}
-                            {entry.collection === "persons" && <PersonCard person={entry} keywords={entry.data.keywords} />}
-                            {entry.collection === "projects" && <ProjectCard project={entry} />}
-                            {entry.collection === "publications" && <PublicationCard publication={entry} />}
-                        </li>
-                    ))}
-                </ul>
-            </section>
-        ))}
-    </template>
 </site-search>
 
 <style is:global>
@@ -215,7 +120,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
 <script>
     import { findMatches, getSearchTerms, matchesAll, normalize } from "@lib/search";
 
-    const MARK_CLASS = "bg-cyan-100 text-inherit";
+    const MARK_CLASS = "bg-amber-200 text-slate-950";
     const EXPAND_MIN_LENGTH = 3; // matches at least this long open collapsed sections, e.g. abstracts
     const EXCERPT_LEAD = 40;     // characters shown before the first match of an excerpt
 
@@ -282,21 +187,38 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             const input = find<HTMLInputElement>(this, "[data-search-input]");
             const status = find<HTMLElement>(this, "[data-search-status]");
             const results = find<HTMLElement>(this, "[data-search-results]");
-            const template = find<HTMLTemplateElement>(this, "template[data-search-index]");
             const clear = find<HTMLButtonElement>(this, "[data-search-clear]");
             const openButton = find<HTMLButtonElement>(this, "[data-search-open]");
             const filters = [...this.querySelectorAll<HTMLSelectElement>("[data-search-filter]")];
             const topicFilter = filters.find((filter) => filter.dataset.searchFilter === "topic");
             const url = new URL(window.location.href);
+            let groups: {
+                group: Element;
+                items: Element[];
+                texts: string[];
+            }[] | undefined;
+            let indexPromise: Promise<void> | undefined;
 
-            // normalized text of every item, computed once
-            const groups = [...template.content.querySelectorAll("[data-search-group]")].map((group) => ({
-                group,
-                items: [...group.querySelectorAll("[data-search-item]")],
-                texts: [...group.querySelectorAll("[data-search-item]")].map((item) =>
-                    normalize(textNodes(item).map((node) => node.data).join(" "))
-                ),
-            }));
+            const loadIndex = () => {
+                indexPromise ??= (async () => {
+                    const response = await fetch(this.dataset.indexUrl ?? "/search-index.json");
+                    if (!response.ok) throw new Error(`Search index request failed (${response.status})`);
+                    const resource: { html: string } = await response.json();
+                    const template = document.createElement("template");
+                    template.innerHTML = resource.html;
+                    groups = [...template.content.querySelectorAll("[data-search-group]")].map((group) => ({
+                        group,
+                        items: [...group.querySelectorAll("[data-search-item]")],
+                        texts: [...group.querySelectorAll("[data-search-item]")].map((item) =>
+                            normalize(textNodes(item).map((node) => node.data).join(" "))
+                        ),
+                    }));
+                })().catch((error) => {
+                    indexPromise = undefined;
+                    throw error;
+                });
+                return indexPromise;
+            };
 
             const update = () => {
                 const terms = getSearchTerms(input.value);
@@ -312,7 +234,14 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 const hasFilters = filters.some((filter) => filter.value);
                 clear.classList.toggle("hidden", query.length === 0 && !hasFilters);
 
-                const sections = terms.length === 0 && !hasFilters ? [] : groups.flatMap(({ group, items, texts }) => {
+                const active = terms.length > 0 || hasFilters;
+                if (active && !groups) {
+                    status.textContent = "Loading search…";
+                    results.replaceChildren(status);
+                    return;
+                }
+
+                const sections = !active ? [] : groups!.flatMap(({ group, items, texts }) => {
                     const matched = texts.map((text, index) =>
                         matchesAll(text, terms) && filters.every((filter) => {
                             if (!filter.value) return true;
@@ -353,11 +282,17 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 update();
             };
 
-            find(this, "[data-search-open]").addEventListener("click", () => {
+            const openSearch = () => {
                 dialog.showModal();
                 input.focus();
                 input.select();
-            });
+                loadIndex().then(update).catch(() => {
+                    status.textContent = "Search is temporarily unavailable";
+                    results.replaceChildren(status);
+                });
+            };
+
+            openButton.addEventListener("click", openSearch);
             openButton.setAttribute("aria-keyshortcuts", "/");
             find(this, "[data-search-close]").addEventListener("click", () => dialog.close());
             clear.addEventListener("click", () => {
@@ -381,14 +316,12 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 );
                 if (event.key === "/" && !typing && !dialog.open) {
                     event.preventDefault();
-                    dialog.showModal();
-                    input.focus();
-                    input.select();
+                    openSearch();
                 }
             });
 
-            const initialQuery = url.searchParams.get("q");
-            let openForTopic = false;
+            const initialQuery = url.searchParams.get("q")?.trim() ?? "";
+            let openForState = Boolean(initialQuery);
             if (initialQuery) {
                 input.value = initialQuery;
             }
@@ -396,7 +329,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 const value = url.searchParams.get(filter.dataset.searchFilter ?? "");
                 if (value && [...filter.options].some((option) => option.value === value)) {
                     filter.value = value;
-                    if (filter === topicFilter) openForTopic = true;
+                    openForState = true;
                 }
             }
 
@@ -414,8 +347,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                     filter.value = filter === topicFilter ? topic : "";
                 });
                 update();
-                if (!dialog.open) dialog.showModal();
-                input.focus();
+                if (!dialog.open) openSearch();
+                else input.focus();
             });
 
             dialog.addEventListener("click", (event) => {
@@ -436,9 +369,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             });
 
             update(); // the browser may restore a previous query
-            if (openForTopic) {
-                dialog.showModal();
-                input.focus();
+            if (openForState) {
+                openSearch();
             }
         }
     }

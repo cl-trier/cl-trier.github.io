@@ -4,19 +4,28 @@ import { getCollection } from "astro:content";
 import CONFIG from "@content/site/config.json";
 import { personHref, prettifyName, projectHref } from "@lib/content";
 
+interface Props {
+    title: string;
+}
+
+const { title } = Astro.props;
 const persons = await getCollection("persons");
 const projects = await getCollection("projects");
 const publications = await getCollection("publications");
 
 const absolute = (path: string) => new URL(path, Astro.site).toString();
 const organizationId = absolute("/#organization");
+const websiteId = absolute("/#website");
+const pageUrl = absolute(Astro.url.pathname);
+const pageId = `${pageUrl}#webpage`;
 const personId = (id: string) => `${absolute(personHref(id))}#person`;
 const projectId = (id: string) => `${absolute(projectHref(id))}#project`;
+const publicationId = (id: string, link?: string) => link ?? `${absolute("/publications/")}#${id}`;
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
 const website = {
     "@type": "WebSite",
-    "@id": absolute("/#website"),
+    "@id": websiteId,
     name: CONFIG.name,
     alternateName: CONFIG.shortName,
     url: absolute("/"),
@@ -37,19 +46,17 @@ const organization = {
     },
 };
 
-const people = persons.map((person) => ({
+const personEntity = (person: (typeof persons)[number]) => ({
     "@type": "Person",
     "@id": personId(person.id),
     name: person.data.name,
     jobTitle: person.data.position,
     url: absolute(personHref(person.id)),
     worksFor: { "@id": organizationId },
-    sameAs: person.data.links
-        .map((link) => link.url)
-        .filter((url) => url.startsWith("http")),
-}));
+    sameAs: person.data.links.map((link) => link.url).filter((url) => url.startsWith("http")),
+});
 
-const researchProjects = projects.map((project) => ({
+const projectEntity = (project: (typeof projects)[number]) => ({
     "@type": "ResearchProject",
     "@id": projectId(project.id),
     name: project.data.title,
@@ -60,26 +67,81 @@ const researchProjects = projects.map((project) => ({
     dissolutionDate: project.data.duration.end ? isoDate(project.data.duration.end) : undefined,
     parentOrganization: { "@id": organizationId },
     member: project.data.involved.map((person) => ({ "@id": personId(person.id) })),
-}));
+});
 
-const scholarlyWorks = publications.map((publication) => ({
+const publicationEntity = (publication: (typeof publications)[number]) => ({
     "@type": "ScholarlyArticle",
-    "@id": publication.data.link,
+    "@id": publicationId(publication.id, publication.data.link),
     headline: publication.data.title,
     author: publication.data.authors.map((author) => {
-        const person = persons.find((p) => p.id === author);
+        const person = persons.find((candidate) => candidate.id === author);
         return person
             ? { "@id": personId(person.id) }
             : { "@type": "Person", name: prettifyName(author) };
     }),
     datePublished: String(publication.data.year),
     isPartOf: { "@type": "PublicationVolume", name: publication.data.venue },
-    url: publication.data.link,
-}));
+    ...(publication.data.link ? { url: publication.data.link } : {}),
+    ...(publication.data.project ? { about: { "@id": projectId(publication.data.project.id) } } : {}),
+});
+
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+const personMatch = pathname.match(/^\/people\/([^/]+)$/);
+const projectMatch = pathname.match(/^\/projects\/([^/]+)$/);
+const activePerson = personMatch ? persons.find((person) => person.id === personMatch[1]) : undefined;
+const activeProject = projectMatch ? projects.find((project) => project.id === projectMatch[1]) : undefined;
+const relevantEntities: object[] = [];
+let mainEntityId: string | undefined;
+
+if (activePerson) {
+    relevantEntities.push(personEntity(activePerson));
+    relevantEntities.push(
+        ...projects
+            .filter((project) => project.data.involved.some((person) => person.id === activePerson.id))
+            .map(projectEntity),
+        ...publications
+            .filter((publication) => publication.data.authors.includes(activePerson.id))
+            .map(publicationEntity),
+    );
+    mainEntityId = personId(activePerson.id);
+} else if (activeProject) {
+    relevantEntities.push(projectEntity(activeProject));
+    relevantEntities.push(
+        ...persons
+            .filter((person) => activeProject.data.involved.some((member) => member.id === person.id))
+            .map(personEntity),
+        ...publications
+            .filter((publication) => publication.data.project?.id === activeProject.id)
+            .map(publicationEntity),
+    );
+    mainEntityId = projectId(activeProject.id);
+} else if (pathname === "/people") {
+    relevantEntities.push(...persons.map(personEntity));
+} else if (pathname === "/projects") {
+    relevantEntities.push(...projects.map(projectEntity));
+} else if (pathname === "/publications") {
+    relevantEntities.push(...publications.map(publicationEntity));
+}
+
+const pageType = activePerson
+    ? "ProfilePage"
+    : pathname === "/people" || pathname === "/projects" || pathname === "/publications"
+        ? "CollectionPage"
+        : "WebPage";
+
+const webpage = {
+    "@type": pageType,
+    "@id": pageId,
+    name: title,
+    url: pageUrl,
+    isPartOf: { "@id": websiteId },
+    about: { "@id": organizationId },
+    ...(mainEntityId ? { mainEntity: { "@id": mainEntityId } } : {}),
+};
 
 const graph = {
     "@context": "https://schema.org",
-    "@graph": [website, organization, ...people, ...researchProjects, ...scholarlyWorks],
+    "@graph": [website, organization, webpage, ...relevantEntities],
 };
 ---
 

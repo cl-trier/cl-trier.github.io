@@ -22,10 +22,10 @@ const { title, description = "", noindex = false } = Astro.props;
 
     <body>
         <Navbar />
-        <main class="min-h-[60vh] flex flex-col my-8 sm:my-12">
+        <main id="page-top" class="min-h-[60vh] flex flex-col my-8 sm:my-12">
             <slot />
         </main>
         <Footer />
-        <DataPageGraph />
+        <DataPageGraph title={title} />
     </body>
 </html>

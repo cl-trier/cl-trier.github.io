@@ -5,7 +5,9 @@ import Search from "@components/Search.astro";
 import { currentPath, findSection, getMenuItems } from "@lib/menu";
 
 const menuItems = await getMenuItems();
-const section = findSection(menuItems, currentPath(Astro.url));
+const path = currentPath(Astro.url);
+const section = findSection(menuItems, path);
+const isHome = path === "/";
 const primaryItems = menuItems.filter((item) => item.primaryNavigation !== false);
 
 // menu groups, separated by a divider: in a section only its sub pages, otherwise main and separated items
@@ -40,6 +42,8 @@ const menus = groups.filter((group) => group.length > 0);
                 ))}
             </div>
 
+            {!isHome && <Search compact />}
+
             <details class="group/mobile-menu shrink-0 lg:hidden">
                 <summary
                     aria-controls="mobile-menu"
@@ -69,7 +73,8 @@ const menus = groups.filter((group) => group.length > 0);
     </div>
 </nav>
 
-<!-- search: centered below the navbar, outside the nav so the mobile menu panel still opens directly beneath the navbar row -->
-<div class="container mx-auto mt-12 px-4 flex justify-center">
-    <Search />
-</div>
+{isHome && (
+    <div class="container mx-auto mt-12 px-4 flex justify-center">
+        <Search />
+    </div>
+)}

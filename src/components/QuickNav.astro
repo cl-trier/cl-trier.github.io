@@ -42,25 +42,42 @@ const label = "on this page";
 ---
 
 {items.length > 0 && (
-    <details open={open} class="not-prose group my-8 border border-slate-200 rounded-sm">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 select-none group-open:bg-slate-200 hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
-            <span class="italic font-bold text-xs">{label}</span>
-            <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M3 6l5 5 5-5" />
-            </svg>
-        </summary>
-        <nav aria-label={label} class="pt-4 px-4 pb-4">
-            <ul class="flex flex-col gap-1">
-                {items.map((item) =>
-                    item === "divider" ? (
-                        <li aria-hidden="true" class="my-2 border-t border-slate-200" />
-                    ) : (
-                        <li class:list={["font-bold", { "pl-4 text-sm": item.depth === 3 }]}>
-                            <a class="hover:underline underline-offset-4" href={`#${item.slug}`}>{item.text}</a>
-                        </li>
-                    )
-                )}
-            </ul>
-        </nav>
-    </details>
+    <aside data-quick-nav class="not-prose sticky top-2 z-10 my-8 rounded-md border border-slate-300 bg-white/95 shadow-sm backdrop-blur-sm">
+        <div class="flex items-stretch">
+            <details open={open} class="group min-w-0 flex-1">
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 select-none group-open:bg-slate-200 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 [&::-webkit-details-marker]:hidden">
+                    <span class="text-xs font-bold italic">{label}</span>
+                    <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 6l5 5 5-5" />
+                    </svg>
+                </summary>
+                <nav aria-label={label} class="absolute inset-x-0 top-full max-h-[min(60dvh,28rem)] overflow-y-auto rounded-b-md border border-t-0 border-slate-300 bg-white px-4 py-4 shadow-lg">
+                    <ul class="flex flex-col gap-1">
+                        {items.map((item) =>
+                            item === "divider" ? (
+                                <li aria-hidden="true" class="my-2 border-t border-slate-200" />
+                            ) : (
+                                <li class:list={["font-bold", { "pl-4 text-sm": item.depth === 3 }]}>
+                                    <a class="block rounded-sm py-1 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" href={`#${item.slug}`}>{item.text}</a>
+                                </li>
+                            )
+                        )}
+                    </ul>
+                </nav>
+            </details>
+            <a class="flex min-h-11 shrink-0 items-center border-l border-slate-300 px-3 text-sm font-bold hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" href="#page-top" aria-label="Return to the top of the page">
+                <span aria-hidden="true">↑</span><span class="ml-1">Top</span>
+            </a>
+        </div>
+    </aside>
 )}
+
+<script>
+    document.querySelectorAll<HTMLDetailsElement>("[data-quick-nav] details").forEach((details) => {
+        details.querySelectorAll<HTMLAnchorElement>("nav a[href^='#']").forEach((link) => {
+            link.addEventListener("click", () => {
+                details.open = false;
+            });
+        });
+    });
+</script>

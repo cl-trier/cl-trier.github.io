@@ -18,79 +18,122 @@ const { person, projects = [], headingLevel = 3, compact = false, keywords = [] 
 const { name, position, image, links } = person.data;
 const { Content } = await render(person);
 const displayedKeywords = canonicalTopics(keywords);
+const profile = headingLevel === 1;
 ---
 
 <article id={`person-${person.id}`} class:list={[
     "not-prose",
-    compact
+    profile
+        ? "grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr]"
+        : compact
         ? "grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-3"
         : "flex flex-col gap-5 sm:flex-row sm:gap-6",
 ]}>
+    {profile && (
+        <header class="space-y-2 sm:col-start-2 sm:row-start-1">
+            <h1 class="text-3xl font-bold leading-tight sm:text-4xl">
+                <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+            </h1>
+            <p class="text-base text-slate-600">{position}</p>
+        </header>
+    )}
     {image && (
         <Image
             src={image}
             alt={`Portrait of ${name}`}
             width={128 * 2}
             height={128 * 2}
-            class:list={["shrink-0 rounded-full object-cover bg-slate-100", compact ? "size-20" : "size-32"]}
+            class:list={[
+                "shrink-0 rounded-full object-cover bg-slate-100",
+                compact ? "size-20" : profile ? "size-40 sm:col-start-1 sm:row-span-2 sm:row-start-1" : "size-32",
+            ]}
         />
     )}
-    <div class:list={[compact ? "contents" : "flex min-w-0 flex-col gap-4"]}>
-        <header class:list={["space-y-1", compact && "self-center"]}>
-            {headingLevel === 1 ? (
-                <h1 class="text-lg font-bold">
-                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
-                </h1>
-            ) : headingLevel === 2 ? (
-                <h2 class="text-lg font-bold">
-                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
-                </h2>
-            ) : (
-                <h3 class="text-lg font-bold">
-                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
-                </h3>
-            )}
-            <p class="text-sm text-slate-500">{position}</p>
-        </header>
-        {!compact && (
+    {profile ? (
+        <div class="flex min-w-0 flex-col gap-4 sm:col-start-2 sm:row-start-2">
             <div class="prose prose-sm">
                 <Content />
             </div>
-        )}
-        {projects.length > 0 && (
-            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-                <span class="font-semibold">Projects</span>
-                <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
-                    {projects.map((project) => (
+            {projects.length > 0 && (
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                    <span class="font-semibold">Projects</span>
+                    <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
+                        {projects.map((project) => (
+                            <li>
+                                <a class="underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
+                                    {project.data.shortTitle}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+            {links.length > 0 && (
+                <ul class="flex flex-wrap gap-4 text-sm">
+                    {links.map((link) => (
                         <li>
-                            <a class="underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
-                                {project.data.shortTitle}
+                            <a class="underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                                {link.label}
                             </a>
                         </li>
                     ))}
                 </ul>
-            </div>
-        )}
-        {displayedKeywords.length > 0 && (
-            <ul class:list={[
-                "flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600",
-                compact && "col-span-2",
-            ]} aria-label="Person keywords">
-                {displayedKeywords.map((keyword) => (
-                    <li><TopicTag topic={keyword} /></li>
-                ))}
-            </ul>
-        )}
-        {!compact && links.length > 0 && (
-            <ul class="flex flex-wrap gap-4 text-sm">
-                {links.map((link) => (
-                    <li>
-                        <a class="underline underline-offset-4 hover:text-slate-500" href={link.url}>
-                            {link.label}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        )}
-    </div>
+            )}
+        </div>
+    ) : (
+        <div class:list={[compact ? "contents" : "flex min-w-0 flex-col gap-4"]}>
+            <header class:list={["space-y-1", compact && "self-center"]}>
+                {headingLevel === 2 ? (
+                <h2 class="text-lg font-bold">
+                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+                </h2>
+                ) : (
+                <h3 class="text-lg font-bold">
+                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+                </h3>
+                )}
+                <p class="text-sm text-slate-500">{position}</p>
+            </header>
+            {!compact && (
+                <div class="prose prose-sm">
+                    <Content />
+                </div>
+            )}
+            {projects.length > 0 && (
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                    <span class="font-semibold">Projects</span>
+                    <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
+                        {projects.map((project) => (
+                            <li>
+                                <a class="underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
+                                    {project.data.shortTitle}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+            {displayedKeywords.length > 0 && (
+                <ul class:list={[
+                    "flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600",
+                    compact && "col-span-2",
+                ]} aria-label="Person keywords">
+                    {displayedKeywords.map((keyword) => (
+                        <li><TopicTag topic={keyword} /></li>
+                    ))}
+                </ul>
+            )}
+            {!compact && links.length > 0 && (
+                <ul class="flex flex-wrap gap-4 text-sm">
+                    {links.map((link) => (
+                        <li>
+                            <a class="underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    )}
 </article>
