@@ -23,7 +23,7 @@ const formatMonth = (date: Date) =>
 const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(duration.end) : "ongoing"}`;
 ---
 
-<article id={`project-${project.id}`} class:list={["not-prose flex flex-col sm:flex-row", compact ? "gap-3" : "gap-4"]}>
+<article id={`project-${project.id}`} class:list={["not-prose flex flex-col sm:flex-row", compact ? "gap-4" : "gap-6"]}>
     {logo && (
         <Image
             src={logo}
@@ -32,8 +32,8 @@ const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(
             class:list={["shrink-0 object-contain", compact ? "size-16" : "size-24"]}
         />
     )}
-    <div class="flex flex-col gap-2">
-        <header>
+    <div class="flex min-w-0 flex-col gap-3">
+        <header class="space-y-1">
             {headingLevel === 2 ? (
                 <h2 class="text-lg font-bold">
                     <a class="hover:underline underline-offset-4" href={projectHref(project.id)}>{title}</a>
@@ -46,7 +46,7 @@ const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(
             {compact ? (
                 <p class="text-sm text-slate-500">{shortTitle} · {period}</p>
             ) : (
-                <dl class="grid grid-cols-[auto_1fr] gap-x-3 text-sm text-slate-500">
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-slate-500">
                     <dt data-search-ignore>Funding</dt>
                     <dd>{funding}</dd>
                     <dt data-search-ignore>Duration</dt>
@@ -64,7 +64,7 @@ const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(
             <Content />
         </div>
         {displayedTopics.length > 0 && (
-            <ul class="flex flex-wrap gap-2 text-xs text-slate-600" aria-label="Project topics">
+            <ul class="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600" aria-label="Project topics">
                 {displayedTopics.map((topic) => (
                     <li><TopicTag topic={topic} /></li>
                 ))}
