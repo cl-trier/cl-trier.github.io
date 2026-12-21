@@ -1,7 +1,7 @@
 ---
 menuLabel: "Datenschutzerklärung / Privacy Policy"
 metaTitle: "Datenschutzerklärung / Privacy Policy"
-navIndexed: False
+navIndexed: false
 ---
 
 # Datenschutzerklärung / Privacy Policy

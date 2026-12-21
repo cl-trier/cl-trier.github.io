@@ -1,7 +1,7 @@
 ---
 menuLabel: "Impressum / Legal Notice"
 metaTitle: "Impressum / Legal Notice"
-navIndexed: False
+navIndexed: false
 ---
 
 # Impressum / Legal Notice
