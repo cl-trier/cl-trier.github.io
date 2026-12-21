@@ -1,6 +1,8 @@
 ---
 menuLabel: "Impressum / Legal Notice"
 metaTitle: "Impressum / Legal Notice"
+metaDescription: "Impressum und Anbieterkennzeichnung der Website der Computerlinguistik an der Universität Trier."
+lang: "de"
 navIndexed: false
 ---
 

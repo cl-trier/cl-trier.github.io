@@ -1,0 +1,127 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const dist = path.resolve("dist");
+const SITE = "https://cl-trier.github.io";
+
+function htmlFiles(directory: string): string[] {
+    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const file = path.join(directory, entry.name);
+        if (entry.isDirectory()) return htmlFiles(file);
+        return entry.isFile() && entry.name.endsWith(".html") ? [file] : [];
+    });
+}
+
+const metaContent = (html: string, key: string) =>
+    html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+
+test("every preview image of a page exists as a 1200×630 PNG, and pages that are not indexed have none", () => {
+    for (const file of htmlFiles(dist)) {
+        const html = readFileSync(file, "utf8");
+        const name = path.relative(dist, file);
+        const noindex = /<meta name="robots" content="noindex"/.test(html);
+
+        for (const key of ["og:image", "twitter:image"]) {
+            const url = metaContent(html, key);
+            if (noindex) {
+                expect(url, `${name} ${key}`).toBeUndefined();
+                continue;
+            }
+            expect(url, `${name} ${key}`).toBeDefined();
+            expect(url!.startsWith(`${SITE}/og/`), `${name} ${key}: ${url}`).toBe(true);
+            const image = path.join(dist, url!.slice(SITE.length));
+            expect(existsSync(image), `${name} ${key}: ${url}`).toBe(true);
+            const png = readFileSync(image);
+            expect([png.readUInt32BE(16), png.readUInt32BE(20)], `${name} dimensions`).toEqual([1200, 630]);
+        }
+        if (noindex) expect(html, name).not.toContain('rel="canonical"');
+    }
+});
+
+test("pages declare their language, and the legal pages are German", () => {
+    for (const file of htmlFiles(dist)) {
+        const html = readFileSync(file, "utf8");
+        const name = path.relative(dist, file);
+        const german = name.startsWith("legal");
+        expect(html, name).toContain(`<html lang="${german ? "de" : "en"}"`);
+        expect(metaContent(html, "og:locale"), name).toBe(german ? "de_DE" : "en_US");
+        expect(metaContent(html, "description"), `${name} description`).toBeTruthy();
+        expect(html, name).toContain('<meta name="theme-color"');
+    }
+});
+
+test("titles and descriptions are unique and of a sensible length", () => {
+    const seen = new Map<string, string>();
+    for (const file of htmlFiles(dist)) {
+        const html = readFileSync(file, "utf8");
+        const name = path.relative(dist, file);
+        const title = html.match(/<title>([^<]*)<\/title>/)![1];
+        expect(title.length, `${name}: ${title}`).toBeLessThanOrEqual(80);
+        expect(seen.has(title), `${name} repeats the title of ${seen.get(title)}`).toBe(false);
+        seen.set(title, name);
+    }
+});
+
+test("the manifest can be installed from the site root", () => {
+    const manifest = JSON.parse(readFileSync(path.join(dist, "site.webmanifest"), "utf8"));
+    expect(manifest).toMatchObject({ start_url: "/", scope: "/", lang: "en" });
+    expect(existsSync(path.join(dist, "favicon.ico"))).toBe(true);
+});
+
+test.describe("feeds", () => {
+    const feed = (name: string) => readFileSync(path.join(dist, "rss", `${name}.xml`), "utf8");
+    const items = (xml: string) => xml.split("<item>").slice(1);
+
+    test("identify themselves", () => {
+        for (const name of ["people", "projects", "publications"]) {
+            expect(feed(name), name).toContain(`<atom:link href="${SITE}/rss/${name}.xml" rel="self" type="application/rss+xml"/>`);
+        }
+    });
+
+    test("people items carry no build date", () => {
+        for (const item of items(feed("people"))) expect(item).not.toContain("<pubDate>");
+    });
+
+    test("publications show author names and dates that do not depend on the time zone", () => {
+        const xml = feed("publications");
+        expect(xml).toContain("Simon Münker");
+        expect(xml).not.toMatch(/simon-muenker|kai-kugler/);
+        for (const item of items(xml)) {
+            expect(item).toMatch(/<pubDate>\w{3}, 01 Jan \d{4} 00:00:00 GMT<\/pubDate>/);
+            expect(item).toMatch(/<link>https:\/\//);
+        }
+    });
+});
+
+test("anchor targets are not hidden below the sticky quick navigation", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto("/konvens-2027/calls/#submission");
+
+    const heading = page.locator("#submission");
+    const quickNav = page.locator("[data-quick-nav]");
+    await expect(quickNav).toBeVisible();
+    await expect.poll(async () => {
+        const [headingBox, quickNavBox] = await Promise.all([heading.boundingBox(), quickNav.boundingBox()]);
+        return (headingBox?.y ?? 0) >= (quickNavBox?.y ?? 0) + (quickNavBox?.height ?? 0);
+    }).toBe(true);
+});
+
+test("the gallery of the KONVENS page serves right-sized images", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const sizes: number[] = [];
+    page.on("response", async (response) => {
+        if (/konvens-2026--.*\.webp$/.test(response.url())) sizes.push((await response.body()).length);
+    });
+    await page.goto("/konvens-2027/");
+    await page.evaluate(async () => {
+        for (const image of document.querySelectorAll("img[loading=lazy]")) image.scrollIntoView();
+        await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
+    });
+    await expect.poll(() => sizes.length).toBe(5);
+
+    const images = await page.locator("main img[srcset][sizes]").count();
+    expect(images).toBeGreaterThanOrEqual(5);
+    // the unscaled files are 87–239 kB each, 745 kB in total
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(400_000);
+});

@@ -1,6 +1,11 @@
 {
+  "id": "/",
   "name": "Computational Linguistics Trier",
   "short_name": "CL-Trier",
+  "description": "Research, projects, people, and publications of the Computational Linguistics department at Trier University.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/favicon.svg",

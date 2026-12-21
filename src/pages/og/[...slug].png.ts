@@ -13,6 +13,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
         { params: { slug: "index" }, props: { title: "Computational Linguistics Trier" } },
         { params: { slug: "people" }, props: { title: "People" } },
         { params: { slug: "projects" }, props: { title: "Projects" } },
+        { params: { slug: "publications" }, props: { title: "Publications" } },
         ...pages.filter((page) => page.id !== "index").map((page) => ({
             params: { slug: page.id },
             props: { title: page.data.metaTitle },

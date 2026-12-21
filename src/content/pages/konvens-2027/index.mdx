@@ -8,6 +8,12 @@ metaDescription: "KONVENS 2027, the Conference on Natural Language Processing, t
 
 import AsciiParrot from "@components/AsciiParrot.astro";
 import Banner from "@components/Banner.astro";
+import Gallery from "@components/Gallery.astro";
+import welcomeLectureHall from "./assets/konvens-2026--welcome-lecture-hall.webp";
+import philoturmPerspective from "./assets/konvens-2026--philoturm-perspective.webp";
+import largeContainerShip from "./assets/konvens-2026--large-container-ship.webp";
+import reeperbahnNight from "./assets/konvens-2026--reeperbahn-night.webp";
+import nachtsWach from "./assets/konvens-2026--nachts-wach.webp";
 
 <h1 class="sr-only">KONVENS 2027</h1>
 
@@ -29,13 +35,9 @@ import Banner from "@components/Banner.astro";
 >
   <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <p class="text-xl font-bold text-slate-900">
-        <time datetime="2027-01-24T23:59:00+01:00">Sunday, January 24, 2027</time>
-      </p>
+      <p class="text-xl font-bold text-slate-900"><time datetime="2027-01-24T23:59:00+01:00">Sunday, January 24, 2027</time></p>
       <p class="mt-1 text-sm text-slate-600">By 23:59 CET (Europe/Berlin)</p>
-      <p class="mt-3 max-w-prose text-sm text-slate-700">
-        Submit workshop, tutorial, and GermEval shared-task proposals by email.
-      </p>
+      <p class="mt-3 max-w-prose text-sm text-slate-700">Submit workshop, tutorial, and GermEval shared-task proposals by email.</p>
     </div>
     <div class="flex shrink-0">
       <a
@@ -77,12 +79,12 @@ This page is updated as details are confirmed. You can [add the conference dates
 
 ## Scenes from KONVENS 2026
 
-![Konvens 2026 | Welcome Lecture Hall](assets/konvens-2026--welcome-lecture-hall.webp)
-
-![Konvens 2026 | Philoturm Perspective](assets/konvens-2026--philoturm-perspective.webp)
-
-![Konvens 2026 | Large Container Ship](assets/konvens-2026--large-container-ship.webp)
-
-![Konvens 2026 | Reeperbahn at Night](assets/konvens-2026--reeperbahn-night.webp)
-
-![Konvens 2026 | Nachts wach](assets/konvens-2026--nachts-wach.webp)
+<Gallery
+  images={[
+    { src: welcomeLectureHall, alt: "Konvens 2026 | Welcome Lecture Hall" },
+    { src: philoturmPerspective, alt: "Konvens 2026 | Philoturm Perspective" },
+    { src: largeContainerShip, alt: "Konvens 2026 | Large Container Ship" },
+    { src: reeperbahnNight, alt: "Konvens 2026 | Reeperbahn at Night" },
+    { src: nachtsWach, alt: "Konvens 2026 | Nachts wach" },
+  ]}
+/>

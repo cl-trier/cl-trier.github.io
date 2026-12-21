@@ -411,14 +411,19 @@ test("mobile navigation dismisses from its backdrop, links, and Escape", async (
         (searchDialogBox?.y ?? 0) + (searchDialogBox?.height ?? 0),
         0,
     );
+    // below the dialog, so a click there reaches the backdrop of the modal dialog
+    const outsideY = (searchDialogBox?.y ?? 0) + (searchDialogBox?.height ?? 0) + 40;
 
-    await page.locator("[data-mobile-menu-toggle]").click();
+    // the page behind a modal dialog is inert: clicking the menu button only closes the search
+    await page.mouse.click(8, outsideY);
     await expect(searchDialog).toBeHidden();
+    await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "false");
+    await page.locator("[data-mobile-menu-toggle]").click();
     await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "true");
     await search.click();
     await expect(searchDialog).toBeVisible();
     await expect(page.locator("[data-mobile-menu-toggle]")).toHaveAttribute("aria-expanded", "false");
-    await backdrop.click({ position: { x: 8, y: 200 } });
+    await page.mouse.click(8, outsideY);
     await expect(searchDialog).toBeHidden();
 
     await page.locator("[data-mobile-menu-toggle]").click();
@@ -476,7 +481,8 @@ test("desktop search backdrop covers the side gutters", async ({ page }) => {
     expect((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0) - ((cardBox?.y ?? 0) + (cardBox?.height ?? 0))).toBe(32);
     expect((cardBox?.y ?? 0) - ((navBox?.y ?? 0) + (navBox?.height ?? 0))).toBe(32);
 
-    await backdrop.click({ position: { x: 8, y: 20 } });
+    // the backdrop of a modal dialog receives the click, not the page element below it
+    await page.mouse.click(8, (backdropBox?.y ?? 0) + 20);
     await expect(dialog).toBeHidden();
 });
 
@@ -532,7 +538,7 @@ test("search result count scrolls with the results", async ({ page }) => {
     const results = dialog.locator("[data-search-results]");
     const status = dialog.getByRole("status");
     await dialog.getByRole("searchbox").fill("e");
-
+    await expect(status).toContainText(/\d+ results?/);
     await results.evaluate((element) => {
         element.scrollTop = element.scrollHeight;
     });

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* anchor targets stay clear of the sticky quick navigation */
+html {
+    scroll-padding-top: 5rem;
+}
+
 .prose h1 {
     overflow-wrap: anywhere;
 }

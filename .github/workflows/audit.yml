@@ -1,0 +1,28 @@
+name: Dependency audit
+
+# a new advisory should not turn unrelated pull requests red, so the audit runs on a schedule
+# and on changes to the dependencies themselves
+on:
+  schedule:
+    - cron: "0 6 * * 3"
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high

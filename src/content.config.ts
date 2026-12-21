@@ -6,10 +6,11 @@ import { z } from 'astro/zod';
 export const collections = {
     pages: defineCollection({
         loader: glob({ base: './src/content/pages', pattern: '**/*.{md,mdx}' }),
-        schema: z.object({
+        schema: z.strictObject({
             menuLabel: z.string(),
             metaTitle: z.string(),
             metaDescription: z.string().default(""),
+            lang: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/).default("en"), // language of the page, e.g. "de"
             navIndexed: z.boolean().default(true),
             navSeparated: z.boolean().default(false), // shown on the right of the main menu, after a divider
             navSection: z.boolean().default(false), // replace the primary navigation while inside this page's section
@@ -21,11 +22,11 @@ export const collections = {
     // meta: image, name, position, links, keywords | content: person introduction
     persons: defineCollection({
         loader: glob({ base: './src/content/persons', pattern: '**/*.{md,mdx}' }),
-        schema: ({ image }) => z.object({
+        schema: ({ image }) => z.strictObject({
             name: z.string(),
             position: z.string(),
             image: image().optional(),
-            links: z.array(z.object({
+            links: z.array(z.strictObject({
                 label: z.string(),
                 url: z.string(),
             })).default([]),
@@ -36,19 +37,19 @@ export const collections = {
     // meta: logo, title, shortTitle, funding, duration, contact (person), involved (persons), topics, resources | content: project description
     projects: defineCollection({
         loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
-        schema: ({ image }) => z.object({
+        schema: ({ image }) => z.strictObject({
             title: z.string(),
             shortTitle: z.string(),
             logo: image().optional(),
             funding: z.string(),
-            duration: z.object({
+            duration: z.strictObject({
                 start: z.coerce.date(),
                 end: z.coerce.date().optional(),   // omit for ongoing projects
             }),
             contact: reference('persons'),
             involved: z.array(reference('persons')).default([]),
             topics: z.array(z.string()).default([]),
-            resources: z.array(z.object({
+            resources: z.array(z.strictObject({
                 type: z.enum(["paper", "dataset", "code", "project", "other"]),
                 label: z.string(),
                 url: z.url(),
@@ -59,7 +60,7 @@ export const collections = {
     // meta: title, authors (person ids link to profiles; other entries are shown as plain names), venue, year, link, project, topics, resources | content: abstract
     publications: defineCollection({
         loader: glob({ base: './src/content/publications', pattern: '**/*.{md,mdx}' }),
-        schema: z.object({
+        schema: z.strictObject({
             title: z.string(),
             authors: z.array(z.string()).default([]),
             venue: z.string(),
@@ -67,7 +68,7 @@ export const collections = {
             link: z.string().optional(),
             project: reference('projects').optional(),
             topics: z.array(z.string()).default([]),
-            resources: z.array(z.object({
+            resources: z.array(z.strictObject({
                 type: z.enum(["paper", "dataset", "code", "project", "other"]),
                 label: z.string(),
                 url: z.url(),

@@ -33,7 +33,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
         data-search-proxy={proxy}
         class:list={[
             "not-prose flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white py-2 text-left text-slate-500 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700",
-            compact ? "size-11" : "w-full max-w-md gap-3 px-3",
+            compact ? "size-11 shrink-0" : "w-full max-w-md gap-3 px-3",
         ]}
     >
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -49,7 +49,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
 
     {!proxy && <dialog
         aria-label="Search"
-        class="not-prose fixed inset-x-0 top-24 z-30 m-0 h-fit max-h-[calc(100dvh-8rem)] w-full flex-col overflow-hidden rounded-b-xl bg-white open:flex lg:left-1/2 lg:right-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-7.5rem)] lg:w-[calc(100%-2rem)] lg:max-w-[52rem] lg:-translate-x-1/2 lg:px-8 lg:pb-8 lg:pt-4"
+        class="not-prose fixed inset-x-0 top-24 z-30 m-0 h-fit max-h-[calc(100dvh-8rem)] w-full max-w-none flex-col overflow-hidden rounded-b-xl bg-white open:flex lg:left-1/2 lg:right-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-7.5rem)] lg:w-[calc(100%-2rem)] lg:max-w-[52rem] lg:-translate-x-1/2 lg:px-8 lg:pb-8 lg:pt-4"
     >
         <!-- desktop: the dialog is a white tray joined to the navbar band, this is the card inside it -->
         <div class="flex min-h-0 flex-1 flex-col overflow-hidden lg:overflow-visible">
@@ -114,6 +114,10 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
         overflow: hidden;
     }
 
+    site-search dialog::backdrop {
+        background: transparent; /* the visible dimming is the page backdrop, which starts below the navbar */
+    }
+
     site-search select[data-search-filter] {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
         background-position: right 0.625rem center;
@@ -124,13 +128,13 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
 
 <script>
     // the proxy button of the home page opens the search of the navbar
-    document.querySelectorAll("[data-search-proxy]").forEach((button) => {
+    document.querySelectorAll('[data-search-proxy="true"]').forEach((button) => {
         button.addEventListener("click", () => {
-            document.querySelector<HTMLButtonElement>("nav [data-search-open]")?.click();
+            document.querySelector<HTMLButtonElement>('nav [data-search-open="true"]')?.click();
         });
     });
 
-    import { findMatches, getSearchTerms, matchesAll, normalize } from "@lib/search";
+    import { findMatches, getSearchTerms, matchesAll, scoreMatch, toSearchText, type SearchText, type Term } from "@lib/search";
 
     const MARK_CLASS = "bg-amber-200 text-slate-950";
     const EXPAND_MIN_LENGTH = 3; // matches at least this long open collapsed sections, e.g. abstracts
@@ -154,7 +158,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
     }
 
     // starts an excerpt shortly before its first match (it is clamped at the end by css)
-    function moveExcerpt(element: Element, terms: string[]) {
+    function moveExcerpt(element: Element, terms: Term[]) {
         const text = element.textContent ?? "";
         const first = findMatches(text, terms)[0];
         if (!first || first[0] <= EXCERPT_LEAD) return;
@@ -162,7 +166,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
         element.textContent = `… ${text.slice(start)}`;
     }
 
-    function highlight(root: Node, terms: string[]) {
+    function highlight(root: Node, terms: Term[]) {
         for (const node of textNodes(root)) {
             const matches = findMatches(node.data, terms);
             if (!matches.length) continue;
@@ -182,7 +186,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
     }
 
     // prepares a cloned card for display
-    function renderItem(item: Element, terms: string[]) {
+    function renderItem(item: Element, terms: Term[]) {
         item.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
         item.querySelectorAll("[data-search-excerpt]").forEach((element) => moveExcerpt(element, terms));
         highlight(item, terms);
@@ -209,8 +213,10 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
             let groups: {
                 group: Element;
                 items: Element[];
-                texts: string[];
+                texts: SearchText[];
+                titles: SearchText[];
             }[] | undefined;
+            let opener: Element | null = null;
             let indexPromise: Promise<void> | undefined;
 
             const loadIndex = () => {
@@ -220,13 +226,15 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                     const resource: { html: string } = await response.json();
                     const template = document.createElement("template");
                     template.innerHTML = resource.html;
-                    groups = [...template.content.querySelectorAll("[data-search-group]")].map((group) => ({
-                        group,
-                        items: [...group.querySelectorAll("[data-search-item]")],
-                        texts: [...group.querySelectorAll("[data-search-item]")].map((item) =>
-                            normalize(textNodes(item).map((node) => node.data).join(" "))
-                        ),
-                    }));
+                    groups = [...template.content.querySelectorAll("[data-search-group]")].map((group) => {
+                        const items = [...group.querySelectorAll("[data-search-item]")];
+                        return {
+                            group,
+                            items,
+                            texts: items.map((item) => toSearchText(textNodes(item).map((node) => node.data).join(" "))),
+                            titles: items.map((item) => toSearchText(item.querySelector("h1, h2, h3, h4")?.textContent ?? "")),
+                        };
+                    });
                 })().catch((error) => {
                     indexPromise = undefined;
                     throw error;
@@ -255,7 +263,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                     return;
                 }
 
-                const sections = !active ? [] : groups!.flatMap(({ group, items, texts }) => {
+                // best matches first: within a group by relevance, and the groups by their best match
+                const ranked = !active ? [] : groups!.flatMap(({ group, items, texts, titles }, groupIndex) => {
                     const matched = texts.map((text, index) =>
                         matchesAll(text, terms) && filters.every((filter) => {
                             if (!filter.value) return true;
@@ -269,14 +278,24 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                     if (count === 0) return [];
                     total += count;
 
+                    const scores = texts.map((text, index) => scoreMatch(titles[index], text, terms));
                     const section = document.importNode(group, true);
-                    section.querySelectorAll("[data-search-item]").forEach((item, i) => {
-                        if (matched[i]) renderItem(item, terms);
-                        else item.remove();
+                    const elements = [...section.querySelectorAll("[data-search-item]")];
+                    const order = elements
+                        .map((item, i) => ({ item, i }))
+                        .filter(({ i }) => matched[i])
+                        .sort((a, b) => scores[b.i] - scores[a.i]);
+                    elements.forEach((item, i) => { if (!matched[i]) item.remove(); });
+                    order.forEach(({ item }) => {
+                        renderItem(item, terms);
+                        item.parentElement!.append(item);
                     });
                     find(section, "[data-search-count]").textContent = String(count);
-                    return [section];
+                    return [{ section, groupIndex, best: scores[order[0].i] }];
                 });
+                const sections = ranked
+                    .sort((a, b) => b.best - a.best || a.groupIndex - b.groupIndex)
+                    .map(({ section }) => section);
 
                 results.replaceChildren(status, ...sections);
                 results.scrollTop = 0;
@@ -308,7 +327,10 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
             };
             const openSearch = () => {
                 document.dispatchEvent(new Event("site-search-open"));
-                dialog.show();
+                if (!dialog.open) {
+                    opener = document.activeElement;
+                    dialog.showModal();
+                }
                 positionBackdrop();
                 backdrop.hidden = false;
                 input.focus();
@@ -322,8 +344,11 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
             desktop.addEventListener("change", positionBackdrop);
 
             openButton.addEventListener("click", openSearch);
-            backdrop.addEventListener("click", () => {
-                if (dialog.open) dialog.close();
+            // the page behind a modal dialog is inert, a click there targets the dialog itself
+            dialog.addEventListener("click", (event) => {
+                const { left, right, top, bottom } = dialog.getBoundingClientRect();
+                const outside = event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+                if (event.target === dialog && outside) dialog.close();
             });
             document.addEventListener("mobile-menu-open", () => {
                 if (dialog.open) dialog.close();
@@ -339,6 +364,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 if (document.querySelector<HTMLElement>("#mobile-menu")?.hidden !== false) {
                     backdrop.hidden = true;
                 }
+                if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) opener.focus();
+                opener = null;
             });
             input.addEventListener("input", update);
             filters.forEach((filter) => filter.addEventListener("change", update));
@@ -347,6 +374,30 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                     event.preventDefault();
                     dialog.close();
                 }
+            });
+
+            // arrow keys move between the search field and the titles of the results, enter opens the best match
+            const resultLinks = () =>
+                [...results.querySelectorAll<HTMLAnchorElement>("[data-search-item] :is(h1, h2, h3, h4) a")];
+            input.addEventListener("keydown", (event) => {
+                const first = resultLinks()[0];
+                if (!first || event.isComposing) return;
+                if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    first.focus();
+                } else if (event.key === "Enter" && input.value.trim()) {
+                    event.preventDefault();
+                    first.click();
+                }
+            });
+            results.addEventListener("keydown", (event) => {
+                if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                const links = resultLinks();
+                const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+                if (index === -1) return;
+                event.preventDefault();
+                if (event.key === "ArrowUp") (index === 0 ? input : links[index - 1]).focus();
+                else links[Math.min(index + 1, links.length - 1)].focus();
             });
 
             document.addEventListener("keydown", (event) => {

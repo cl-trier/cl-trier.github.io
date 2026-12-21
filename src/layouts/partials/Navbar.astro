@@ -22,12 +22,12 @@ const menus = groups.filter((group) => group.length > 0);
         {section ? (
             <div class="flex min-w-0 flex-col">
                 <a class="text-lg font-bold" href={section.href}>{section.label}</a>
-                <a class="text-xs text-slate-500 hover:underline underline-offset-4" href="/">← {CONFIG.shortName}</a>
+                <a class="min-h-6 py-1 text-xs text-slate-500 hover:underline underline-offset-4" href="/">← {CONFIG.shortName}</a>
             </div>
         ) : (
-            <a aria-label={CONFIG.name} class="text-lg font-bold" href="/">
-                <span class="hidden min-[375px]:inline">{CONFIG.name}</span>
-                <span aria-hidden="true" class="min-[375px]:hidden">{CONFIG.shortName}</span>
+            <a class="min-w-0 text-lg font-bold" href="/">
+                <span class="hidden min-[480px]:inline">{CONFIG.name}</span>
+                <span class="min-[480px]:hidden">{CONFIG.shortName}<span class="sr-only"> – {CONFIG.name}</span></span>
             </a>
         )}
 

@@ -11,14 +11,15 @@ interface Props {
     title: string;
     description?: string;
     noindex?: boolean;
+    lang?: string;
 }
 
-const { title, description = "", noindex = false } = Astro.props;
+const { title, description = "", noindex = false, lang = "en" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
-    <DataHtmlHead title={title} description={description} noindex={noindex} />
+<html lang={lang} class="scroll-smooth">
+    <DataHtmlHead title={title} description={description} noindex={noindex} lang={lang} />
 
     <body>
         <Navbar />
@@ -26,6 +27,6 @@ const { title, description = "", noindex = false } = Astro.props;
             <slot />
         </main>
         <Footer />
-        <DataPageGraph title={title} />
+        <DataPageGraph title={title} lang={lang} />
     </body>
 </html>

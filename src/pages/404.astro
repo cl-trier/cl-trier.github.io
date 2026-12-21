@@ -33,6 +33,6 @@ import Article from "@layouts/Article.astro";
 
 <script>
     document.querySelector<HTMLButtonElement>("[data-not-found-search]")?.addEventListener("click", () => {
-        document.querySelector<HTMLButtonElement>("[data-search-open]")?.click();
+        document.querySelector<HTMLButtonElement>('[data-search-open="true"]')?.click();
     });
 </script>

@@ -17,9 +17,25 @@ const walk = (directory) => {
 };
 walk(dist);
 
+const SITE = "https://cl-trier.github.io";
+const isFile = (resolved) => fs.existsSync(resolved) || fs.existsSync(`${resolved}/index.html`) || fs.existsSync(`${resolved}.html`);
+
 const missing = new Set();
 for (const file of htmlFiles) {
     const html = fs.readFileSync(file, "utf8");
+    // preview images and canonical URLs are absolute URLs of this site, which have to exist in the build as well
+    const absolute = [
+        ...html.matchAll(/<meta (?:property|name)="(?:og:image|og:url|twitter:image)" content="([^"]*)"/g),
+        ...html.matchAll(/<link rel="canonical" href="([^"]*)"/g),
+    ].map((match) => match[1]);
+    for (const reference of absolute) {
+        if (!reference.startsWith(`${SITE}/`)) {
+            missing.add(`${path.relative(dist, file)} -> ${reference} (not an URL of ${SITE})`);
+        } else if (!isFile(path.join(dist, reference.slice(SITE.length).split(/[?#]/, 1)[0]))) {
+            missing.add(`${path.relative(dist, file)} -> ${reference}`);
+        }
+    }
+
     const references = [...html.matchAll(/(?:href|src)="([^"#?][^"]*)"/g)].map((match) => match[1]);
     for (const reference of references) {
         if (/^(?:https?:|mailto:|tel:|data:|javascript:)/.test(reference)) continue;
@@ -27,7 +43,7 @@ for (const file of htmlFiles) {
         const resolved = clean.startsWith("/")
             ? path.join(dist, clean)
             : path.resolve(path.dirname(file), clean);
-        if (fs.existsSync(resolved) || fs.existsSync(`${resolved}/index.html`) || fs.existsSync(`${resolved}.html`)) continue;
+        if (isFile(resolved)) continue;
         missing.add(`${path.relative(dist, file)} -> ${reference}`);
     }
 }

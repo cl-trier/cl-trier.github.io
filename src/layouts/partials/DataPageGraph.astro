@@ -6,9 +6,10 @@ import { personHref, prettifyName, projectHref } from "@lib/content";
 
 interface Props {
     title: string;
+    lang?: string;
 }
 
-const { title } = Astro.props;
+const { title, lang = "en" } = Astro.props;
 const persons = await getCollection("persons");
 const projects = await getCollection("projects");
 const publications = await getCollection("publications");
@@ -134,6 +135,7 @@ const webpage = {
     "@id": pageId,
     name: title,
     url: pageUrl,
+    inLanguage: lang,
     isPartOf: { "@id": websiteId },
     about: { "@id": organizationId },
     ...(mainEntityId ? { mainEntity: { "@id": mainEntityId } } : {}),
@@ -145,4 +147,4 @@ const graph = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replaceAll("<", "\\u003c")} />

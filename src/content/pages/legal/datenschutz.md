@@ -1,6 +1,8 @@
 ---
 menuLabel: "Datenschutzerklärung / Privacy Policy"
 metaTitle: "Datenschutzerklärung / Privacy Policy"
+metaDescription: "Datenschutzerklärung der Computerlinguistik an der Universität Trier: Hosting über GitHub Pages und Server-Logfiles."
+lang: "de"
 navIndexed: false
 ---
 

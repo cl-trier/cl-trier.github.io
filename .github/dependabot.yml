@@ -4,12 +4,18 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # major updates are not grouped, so one that needs migration work does not hold back the others
     groups:
       development-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
       production-dependencies:
         dependency-type: production
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]

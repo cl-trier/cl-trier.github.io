@@ -5,12 +5,13 @@ interface Props {
     title: string;
     description?: string;
     noindex?: boolean;
+    lang?: string;
 }
 
-const { title, description, noindex } = Astro.props;
+const { title, description, noindex, lang } = Astro.props;
 ---
 
-<Page title={title} description={description} noindex={noindex}>
+<Page title={title} description={description} noindex={noindex} lang={lang}>
     <div class="container mx-auto px-4 my-12 prose">
         <article>
             <slot />

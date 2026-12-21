@@ -2,6 +2,7 @@ import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { projectHref } from "@lib/content";
+import { feedContent, feedOptions } from "@lib/feed";
 
 export const prerender = true;
 
@@ -13,7 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
             link: new URL(projectHref(project.id), site).toString(),
             description: `${project.data.shortTitle} - ${project.data.funding}`,
             pubDate: project.data.duration.start,
-            content: project.body,
+            content: feedContent(project.body),
         };
     });
 
@@ -22,6 +23,6 @@ export const GET: APIRoute = async ({ site }) => {
         description: "Research projects at the Computational Linguistics department at Trier University.",
         site: site!,
         items,
-        customData: "<language>en-us</language>",
+        ...feedOptions(site, "/rss/projects.xml"),
     });
 };

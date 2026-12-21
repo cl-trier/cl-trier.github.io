@@ -4,7 +4,7 @@ The department website is a statically generated [Astro](https://astro.build/) s
 
 ## Requirements
 
-- Node.js 22 (the version used by CI)
+- Node.js 24 (the version in `.nvmrc`, which CI uses; Node 22 also works)
 - npm
 
 Install dependencies with `npm ci`.
@@ -24,7 +24,9 @@ npx playwright install chromium
 npm run check
 ```
 
-This validates content references, runs Astro diagnostics and a production build, checks built HTML for broken internal links and assets, then runs the browser suite against the local production preview. The suite smoke-tests every generated HTML route, checks for horizontal overflow at 320, 375, 768, 1024 and 1280 CSS pixels, exercises the mobile menu and search with the keyboard, and runs axe accessibility checks for each route. Those checks include heading structure, image alternatives, and color contrast.
+This validates content references, runs Astro diagnostics and a production build, checks built HTML for broken internal links, assets, preview images and canonical URLs, then runs the browser suite against the local production preview. The suite smoke-tests every generated HTML route, checks for horizontal overflow at 320, 375, 768, 1024 and 1280 CSS pixels, exercises the mobile menu and search with the keyboard, checks page metadata and feeds, and runs axe accessibility checks for each route. Those checks include heading structure, image alternatives, and color contrast.
+
+The dependency audit (`npm audit --audit-level=high`) is not part of `npm run check`, so a newly published advisory cannot break unrelated pull requests. It runs weekly and on pull requests that change `package.json` or `package-lock.json` (`.github/workflows/audit.yml`).
 
 The browser suite only visits the local preview. It does not check the availability of external websites; external-link checks are a separate, non-blocking task (`npm run check:external-links`, scheduled weekly in `.github/workflows/external-links.yml`) because third-party uptime is outside this project's control.
 
@@ -32,7 +34,7 @@ Other useful commands:
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check:content` | Validate required content fields and references |
+| `npm run check:content` | Validate required fields, references, URLs, dates, and likely author-id typos in all content, including pages |
 | `npm run build` | Run Astro diagnostics and generate the production site in `dist/` |
 | `npm run check:links` | Build the site and check its internal links and assets |
 | `npm run check:external-links` | Build the site and check that external URLs respond (also runs weekly in CI and opens an issue on failures) |
@@ -75,7 +77,7 @@ All tags in records are available on cards and in topic filters. Spaces and hyph
 
 The homepage publication preview prioritizes exact main-venue names ACL, EMNLP, NAACL, EACL, AACL, and COLING, then the number of people with profiles, then year. LREC, LREC-COLING, workshop, and Findings labels are not treated as flagship venues.
 
-Page records use their path under `src/content/pages/` as their URL. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, `navSection: true` on a page with child pages to replace the primary navigation while visiting that section, `navPrimary: false` to hide a page from the site-wide primary navigation, or `draft: true` to hide it from navigation and search and mark it `noindex`.
+Page records use their path under `src/content/pages/` as their URL. Pages are English; set `lang: "de"` (or another language code) on a page written in a different language, so browsers, screen readers and search engines treat it correctly. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, `navSection: true` on a page with child pages to replace the primary navigation while visiting that section, `navPrimary: false` to hide a page from the site-wide primary navigation, or `draft: true` to hide it from navigation and search and mark it `noindex`.
 
 Global site details and footer links are in `src/content/site/config.json`. Collection schemas and defaults are defined in `src/content.config.ts`; shared routes and content helpers are in `src/lib/content.ts`.
 

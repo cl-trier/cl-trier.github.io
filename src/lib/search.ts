@@ -1,6 +1,7 @@
 // search primitives, shared by the build (src/components/Search.astro, src/components/PageCard.astro) and the browser
 // matching follows https://github.com/simon-muenker/simon-muenker.github.io (src/common/search.ts):
-// accent- and case-insensitive, every term of the query must occur somewhere in the item
+// accent- and case-insensitive (also for umlaut spellings: "muenker" finds "Münker"), every term of the query must occur
+// somewhere in the item; matches in the title rank first
 
 // searchable content types (collection names) and their labels, in default display order
 export const SEARCH_TYPES = {
@@ -22,18 +23,25 @@ export const canonicalTopics = (topics: string[]) =>
 
 export const formatTopic = (topic: string) => topic.replaceAll("-", " ").toLowerCase();
 
-// normalizes per character, so every normalized character maps back to its source range [start, end)
-function normalizeWithOffsets(value: string) {
+// "plain" drops accents (ü → u), "expanded" spells German umlauts out (ü → ue); both turn ß into ss
+type Fold = "plain" | "expanded";
+
+const UMLAUTS: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue" };
+
+// folds per character, so every folded character maps back to its source range [start, end)
+function foldWithOffsets(value: string, fold: Fold) {
     let text = "";
     const starts: number[] = [];
     const ends: number[] = [];
     let index = 0;
 
     for (const char of value) {
-        // src: https://stackoverflow.com/questions/990904/remove-accents-diacritics-in-a-string-in-javascript#answer-37511463
-        const normalized = char.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-        text += normalized;
-        for (let i = 0; i < normalized.length; i++) {
+        const lower = char.toLowerCase();
+        const folded = (fold === "expanded" && UMLAUTS[lower]) ||
+            // src: https://stackoverflow.com/questions/990904/remove-accents-diacritics-in-a-string-in-javascript#answer-37511463
+            char.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replaceAll("ß", "ss");
+        text += folded;
+        for (let i = 0; i < folded.length; i++) {
             starts.push(index);
             ends.push(index + char.length);
         }
@@ -44,25 +52,86 @@ function normalizeWithOffsets(value: string) {
 }
 
 // lowercase, without accents: "Münker" → "munker"
-export const normalize = (value: string) => normalizeWithOffsets(value).text;
+export const normalize = (value: string) => foldWithOffsets(value, "plain").text;
 
-// unique normalized terms of a search phrase
-export const getSearchTerms = (phrase: string) => [
-    ...new Set(normalize(phrase).replace(/[,.-]/g, " ").split(/\s+/).filter(Boolean)),
-];
+// lowercase, umlauts spelled out: "Münker" → "muenker"
+export const expand = (value: string) => foldWithOffsets(value, "expanded").text;
 
-// whether every term occurs in an already normalized text
-export const matchesAll = (normalizedText: string, terms: string[]) =>
-    terms.every((term) => normalizedText.includes(term));
+// a search term in both foldings, so "muenker", "münker" and "munker" all find "Münker"
+export interface Term {
+    plain: string;
+    expanded: string;
+}
+
+// text in both foldings, as matched against terms
+export interface SearchText {
+    plain: string;
+    expanded: string;
+}
+
+export const toSearchText = (value: string): SearchText => ({ plain: normalize(value), expanded: expand(value) });
+
+// unique terms of a search phrase
+export const getSearchTerms = (phrase: string): Term[] => {
+    const terms = new Map<string, Term>();
+    for (const word of phrase.replace(/[,.-]/g, " ").split(/\s+/).filter(Boolean)) {
+        const term = { plain: normalize(word), expanded: expand(word) };
+        terms.set(`${term.plain} ${term.expanded}`, term);
+    }
+    return [...terms.values()];
+};
+
+// terms up to this length only match at the start of a word, so "ai" does not match every "explain"
+const WORD_START_MAX = 2;
+
+const isWordChar = (char: string | undefined) => char !== undefined && /[\p{L}\p{N}]/u.test(char);
+
+// start indices of a term in a folded text
+function* occurrences(text: string, term: string): Generator<number> {
+    if (!term) return;
+    const wordStartOnly = term.length <= WORD_START_MAX;
+    for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+        if (!wordStartOnly || !isWordChar(text[i - 1])) yield i;
+    }
+}
+
+const occursIn = (text: string, term: string) => !occurrences(text, term).next().done;
+
+const occursAtWordStart = (text: string, term: string) => {
+    for (const i of occurrences(text, term)) if (!isWordChar(text[i - 1])) return true;
+    return false;
+};
+
+const termIn = (text: SearchText, term: Term) =>
+    occursIn(text.plain, term.plain) || occursIn(text.expanded, term.expanded);
+
+const termAtWordStartIn = (text: SearchText, term: Term) =>
+    occursAtWordStart(text.plain, term.plain) || occursAtWordStart(text.expanded, term.expanded);
+
+// whether every term occurs in the text
+export const matchesAll = (text: SearchText, terms: Term[]) => terms.every((term) => termIn(text, term));
+
+// relevance of a matching item, higher is better: hits in the title count most, then hits at the start of a word
+export const scoreMatch = (title: SearchText, text: SearchText, terms: Term[]) =>
+    terms.reduce((score, term) => {
+        if (termAtWordStartIn(title, term)) {
+            const first = title.plain.startsWith(term.plain) || title.expanded.startsWith(term.expanded);
+            return score + (first ? 6 : 5);
+        }
+        if (termIn(title, term)) return score + 3;
+        return score + (termAtWordStartIn(text, term) ? 1 : 0.5);
+    }, 0);
 
 // source ranges of all term occurrences in a text, sorted and merged
-export function findMatches(text: string, terms: string[]): Range[] {
-    const { text: normalized, starts, ends } = normalizeWithOffsets(text);
+export function findMatches(text: string, terms: Term[]): Range[] {
     const ranges: Range[] = [];
 
-    for (const term of terms) {
-        for (let i = normalized.indexOf(term); i !== -1; i = normalized.indexOf(term, i + term.length)) {
-            ranges.push([starts[i], ends[i + term.length - 1]]);
+    for (const fold of ["plain", "expanded"] as const) {
+        const { text: folded, starts, ends } = foldWithOffsets(text, fold);
+        for (const term of terms) {
+            for (const i of occurrences(folded, term[fold])) {
+                ranges.push([starts[i], ends[i + term[fold].length - 1]]);
+            }
         }
     }
 
@@ -76,14 +145,23 @@ export function findMatches(text: string, terms: string[]): Range[] {
         }, []);
 }
 
+// props of mdx components that carry no readable text
+const NON_TEXT_PROP = /^(?:id|class|className|style|src|href|url|target|rel)$|(?:Href|Url|Src)$/;
+
+// a tag, whose quoted attribute values may contain ">"
+const TAG = String.raw`(?:"[^"]*"|'[^']*'|[^>"'])*>`;
+
 // readable text of a markdown/mdx body: without mdx statements, tags, and markdown syntax
 export const markdownToText = (markdown: string) =>
     markdown
         .replace(/^(import|export)\s.*$/gm, " ")            // mdx imports/exports
         .replace(/<(https?:\/\/[^\s>]+)>/g, "$1")           // autolinks → url
-        .replace(/<[A-Z][^>]*>/g, (tag) =>                  // mdx components → their string props, except ids and urls
-            ` ${[...tag.matchAll(/(\b(?:id|url)\s*[:=]\s*)?"([^"]*)"/g)].map(([, key, value]) => (key ? "" : value)).join(" ")} `)
-        .replace(/<[^>]*>/g, " ")                           // html tags
+        .replace(new RegExp(`<[A-Z]${TAG}`, "g"), (tag) =>  // mdx components → their text props
+            ` ${[...tag.matchAll(/(?:([A-Za-z_][\w-]*)\s*[:=]\s*)?"([^"]*)"/g)]
+                .filter(([, key]) => !(key && NON_TEXT_PROP.test(key)))
+                .map(([, , value]) => value)
+                .join(" ")} `)
+        .replace(new RegExp(`</?[A-Za-z]${TAG}`, "g"), " ") // html tags
         .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")          // images and links → their text
         .replace(/^[ \t]*[|:*_-][|:*_ \t-]*$/gm, " ")       // horizontal rules, table delimiter rows
         .replace(/^[ \t]*(#{1,6}|[-*+]|\d+\.|>)[ \t]+/gm, "") // headings, list items, quotes

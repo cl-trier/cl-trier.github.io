@@ -21,6 +21,7 @@ const { Content } = await render(page);
   title={page.data.metaTitle}
   description={page.data.metaDescription}
   noindex={page.data.draft}
+  lang={page.data.lang}
 >
   <Content />
 </Article>
