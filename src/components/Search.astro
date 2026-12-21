@@ -286,6 +286,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             const clear = find<HTMLButtonElement>(this, "[data-search-clear]");
             const openButton = find<HTMLButtonElement>(this, "[data-search-open]");
             const filters = [...this.querySelectorAll<HTMLSelectElement>("[data-search-filter]")];
+            const topicFilter = filters.find((filter) => filter.dataset.searchFilter === "topic");
             const url = new URL(window.location.href);
 
             // normalized text of every item, computed once
@@ -382,13 +383,35 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             });
 
             const initialQuery = url.searchParams.get("q");
+            let openForTopic = false;
             if (initialQuery) {
                 input.value = initialQuery;
             }
             for (const filter of filters) {
                 const value = url.searchParams.get(filter.dataset.searchFilter ?? "");
-                if (value && [...filter.options].some((option) => option.value === value)) filter.value = value;
+                if (value && [...filter.options].some((option) => option.value === value)) {
+                    filter.value = value;
+                    if (filter === topicFilter) openForTopic = true;
+                }
             }
+
+            document.addEventListener("click", (event) => {
+                if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (!(event.target instanceof Element)) return;
+                const link = event.target.closest<HTMLAnchorElement>("a[data-search-topic]");
+                if (!link || !topicFilter) return;
+                const topic = link.dataset.searchTopic ?? "";
+                if (![...topicFilter.options].some((option) => option.value === topic)) return;
+
+                event.preventDefault();
+                input.value = "";
+                filters.forEach((filter) => {
+                    filter.value = filter === topicFilter ? topic : "";
+                });
+                update();
+                if (!dialog.open) dialog.showModal();
+                input.focus();
+            });
 
             dialog.addEventListener("click", (event) => {
                 // a click on the backdrop targets the dialog itself, outside its box
@@ -400,10 +423,18 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
             });
             // close when following a result, also for links within the current page
             results.addEventListener("click", (event) => {
-                if (event.target instanceof Element && event.target.closest("a[href]")) dialog.close();
+                if (
+                    event.target instanceof Element &&
+                    event.target.closest("a[href]") &&
+                    !event.target.closest("[data-search-topic]")
+                ) dialog.close();
             });
 
             update(); // the browser may restore a previous query
+            if (openForTopic) {
+                dialog.showModal();
+                input.focus();
+            }
         }
     }
 

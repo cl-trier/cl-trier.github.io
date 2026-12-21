@@ -2,7 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection, getEntry, render } from "astro:content";
 import { personHref, prettifyName, projectHref } from "@lib/content";
-import { canonicalTopics, formatTopic } from "@lib/search";
+import { canonicalTopics } from "@lib/search";
+import TopicTag from "@components/TopicTag.astro";
 
 interface Props {
     publication: CollectionEntry<"publications">;
@@ -66,7 +67,7 @@ const displayedTopics = canonicalTopics(topics);
     {displayedTopics.length > 0 && (
         <ul class="flex flex-wrap gap-2 text-xs text-slate-600" aria-label="Publication topics">
             {displayedTopics.map((topic) => (
-                <li class="rounded-full bg-slate-100 px-2 py-1">{formatTopic(topic)}</li>
+                <li><TopicTag topic={topic} /></li>
             ))}
         </ul>
     )}

@@ -216,6 +216,30 @@ test("homepage and search use curated person keywords", async ({ page }) => {
     await expect(page.getByRole("dialog", { name: "Search" }).locator("[data-search-results]")).toContainText("EMO-SCI");
 });
 
+test("topic links open search with only that topic selected", async ({ page }) => {
+    await page.goto("/");
+
+    await page.locator("#person-nils-schwager").getByRole("link", { name: "social simulation" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("searchbox")).toHaveValue("");
+    await expect(dialog.getByLabel("Filter by topic")).toHaveValue("social-simulation");
+    await expect(dialog.getByLabel("Filter by person")).toHaveValue("");
+    await expect(dialog.locator("[data-search-results]")).toContainText("Nils Schwager");
+    await expect(dialog.locator("[data-search-results]")).toContainText("EMO-SCI");
+    await expect(page).toHaveURL(/\?topic=social-simulation$/);
+});
+
+test("topic query opens search with the topic selected", async ({ page }) => {
+    await page.goto("/?topic=interpretability");
+
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("Filter by topic")).toHaveValue("interpretability");
+    await expect(dialog.locator("[data-search-results]")).toContainText("Simon Werner");
+});
+
 test("KONVENS about page shows the highlighted venue in a banner", async ({ page }) => {
     await page.goto("/konvens-2027/about/");
 
