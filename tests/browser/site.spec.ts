@@ -109,7 +109,7 @@ test("primary navigation is section-specific only where enabled", async ({ page 
         await expect(siteNav.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
         await expect(siteNav.getByRole("link", { name: "People", exact: true })).toBeVisible();
         await expect(siteNav.getByRole("link", { name: "Publications", exact: true })).toBeVisible();
-        await expect(siteNav.getByRole("link", { name: "KONVENS 2027", exact: true })).toHaveCount(0);
+        await expect(siteNav.getByRole("link", { name: "KONVENS 2027", exact: true })).toBeVisible();
     }
 });
 
