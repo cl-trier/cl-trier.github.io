@@ -5,6 +5,8 @@ export interface MenuItem {
     href: string;
     children: MenuItem[];
     separated?: boolean;
+    sectionNavigation?: boolean;
+    primaryNavigation?: boolean;
 }
 
 // current path with a trailing slash, comparable to menu hrefs
@@ -21,6 +23,8 @@ async function getPageItems(): Promise<MenuItem[]> {
         menuItems.set(page.id, {
             ...leaf(page.data.menuLabel, pageHref(page.id)),
             separated: page.data.navSeparated,
+            sectionNavigation: page.data.navSection,
+            primaryNavigation: page.data.navPrimary,
         });
     }
 
@@ -65,5 +69,11 @@ export async function getMenuItems(): Promise<MenuItem[]> {
 
 // a section (top-level item with sub pages) replaces the main menu while it or one of its sub pages is active
 export function findSection(items: MenuItem[], path: string): MenuItem | undefined {
-    return items.find((item) => item.href !== "/" && item.children.length > 0 && path.startsWith(item.href));
+    return items.find(
+        (item) =>
+            item.sectionNavigation &&
+            item.href !== "/" &&
+            item.children.length > 0 &&
+            path.startsWith(item.href),
+    );
 }

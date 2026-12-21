@@ -74,7 +74,7 @@ All tags in records are available on cards and in topic filters. Spaces and hyph
 
 The homepage publication preview prioritizes exact main-venue names ACL, EMNLP, NAACL, EACL, AACL, and COLING, then the number of people with profiles, then year. LREC, LREC-COLING, workshop, and Findings labels are not treated as flagship venues.
 
-Page records use their path under `src/content/pages/` as their URL. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, or `draft: true` to hide it from navigation and search and mark it `noindex`.
+Page records use their path under `src/content/pages/` as their URL. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, `navSection: true` on a page with child pages to replace the primary navigation while visiting that section, `navPrimary: false` to hide a page from the site-wide primary navigation, or `draft: true` to hide it from navigation and search and mark it `noindex`.
 
 Global site details and footer links are in `src/content/site/config.json`. Collection schemas and defaults are defined in `src/content.config.ts`; shared routes and content helpers are in `src/lib/content.ts`.
 

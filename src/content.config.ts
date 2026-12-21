@@ -12,6 +12,8 @@ export const collections = {
             metaDescription: z.string().default(""),
             navIndexed: z.boolean().default(true),
             navSeparated: z.boolean().default(false), // shown on the right of the main menu, after a divider
+            navSection: z.boolean().default(false), // replace the primary navigation while inside this page's section
+            navPrimary: z.boolean().default(true), // include this page in the site-wide primary navigation
             draft: z.boolean().default(false), // reachable by link only: not in the menu or the search, not indexed by search engines
         }),
     }),

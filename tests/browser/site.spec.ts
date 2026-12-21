@@ -92,6 +92,27 @@ test("KONVENS calls page links to the practical-information section", async ({ p
     await expect(page.locator("#practical-information")).toHaveCount(1);
 });
 
+test("primary navigation is section-specific only where enabled", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/konvens-2027/");
+
+    const konvensNav = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(konvensNav.getByRole("link", { name: "Calls for Participation" })).toBeVisible();
+    await expect(konvensNav.getByRole("link", { name: "Projects", exact: true })).toHaveCount(0);
+    await expect(konvensNav.getByRole("link", { name: "People", exact: true })).toHaveCount(0);
+    await expect(konvensNav.getByRole("link", { name: "Publications", exact: true })).toHaveCount(0);
+
+    for (const route of ["/", "/projects/", "/people/", "/publications/"]) {
+        await page.goto(route);
+
+        const siteNav = page.getByRole("navigation", { name: "Primary navigation" });
+        await expect(siteNav.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
+        await expect(siteNav.getByRole("link", { name: "People", exact: true })).toBeVisible();
+        await expect(siteNav.getByRole("link", { name: "Publications", exact: true })).toBeVisible();
+        await expect(siteNav.getByRole("link", { name: "KONVENS 2027", exact: true })).toHaveCount(0);
+    }
+});
+
 test("homepage shows all people and prioritizes team publications", async ({ page }) => {
     await page.goto("/");
 

@@ -6,11 +6,12 @@ import { currentPath, findSection, getMenuItems } from "@lib/menu";
 
 const menuItems = await getMenuItems();
 const section = findSection(menuItems, currentPath(Astro.url));
+const primaryItems = menuItems.filter((item) => item.primaryNavigation !== false);
 
 // menu groups, separated by a divider: in a section only its sub pages, otherwise main and separated items
 const groups = section
     ? [section.children]
-    : [menuItems.filter((item) => !item.separated), menuItems.filter((item) => item.separated)];
+    : [primaryItems.filter((item) => !item.separated), primaryItems.filter((item) => item.separated)];
 const menus = groups.filter((group) => group.length > 0);
 ---
 
