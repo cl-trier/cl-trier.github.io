@@ -37,7 +37,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" />
         </svg>
-        <span class:list={["min-w-0 truncate", compact && "hidden"]}>{compact ? "Search site" : `${hint} …`}</span>
+        <span class:list={["min-w-0 truncate lowercase", compact && "hidden"]}>{compact ? "Search site" : `${hint} …`}</span>
         <kbd class:list={[
             "ml-auto rounded-md border border-slate-300 bg-slate-50 px-1.5 font-mono text-xs text-slate-600",
             compact ? "hidden" : "hidden sm:inline",
@@ -57,7 +57,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                     type="search"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="Search"
+                    placeholder="search"
                     data-search-input
                     class="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm outline-none placeholder:text-slate-500 hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200"
                 />
@@ -71,36 +71,36 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
         </div>
         <div class="grid grid-cols-2 gap-3 px-4 pb-3 sm:grid-cols-4 lg:p-0 lg:pb-4">
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
-                Year
+                year
                 <select data-search-filter="year" aria-label="Filter by publication year" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
-                    <option value="">Any year</option>
+                    <option value="">any year</option>
                     {years.map((year) => <option value={year}>{year}</option>)}
                 </select>
             </label>
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
-                Person
+                person
                 <select data-search-filter="person" aria-label="Filter by person" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
-                    <option value="">Any person</option>
+                    <option value="">any person</option>
                     {persons.map((person) => <option value={person.id}>{person.data.name}</option>)}
                 </select>
             </label>
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
-                Project
+                project
                 <select data-search-filter="project" aria-label="Filter by project" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
-                    <option value="">Any project</option>
+                    <option value="">any project</option>
                     {projects.map((project) => <option value={project.id}>{project.data.shortTitle}</option>)}
                 </select>
             </label>
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
-                Topic
+                topic
                 <select data-search-filter="topic" aria-label="Filter by topic" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">
-                    <option value="">Any topic</option>
+                    <option value="">any topic</option>
                     {topics.map((topic) => <option value={topic}>{formatTopic(topic)}</option>)}
                 </select>
             </label>
         </div>
         <div data-search-results class="flex min-h-0 flex-1 flex-col gap-10 overflow-y-auto p-4 pb-8 lg:-mx-2 lg:p-0 lg:px-2 lg:pt-2">
-            <p role="status" data-search-status data-hint={hint} class="relative shrink-0 text-xs text-slate-500">{hint}</p>
+            <p role="status" data-search-status data-hint={hint.toLowerCase()} class="relative shrink-0 text-xs text-slate-500">{hint.toLowerCase()}</p>
         </div>
         </div>
     </dialog>
