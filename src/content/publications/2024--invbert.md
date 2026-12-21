@@ -9,7 +9,6 @@ venue: "JCLS"
 year: 2024
 link: "https://jcls.io/article/id/3572/"
 topics:
-  - machine-learning
   - synthetic-text
 ---
 

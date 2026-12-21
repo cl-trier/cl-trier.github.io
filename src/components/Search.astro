@@ -3,7 +3,7 @@
 // usage: <Search /> searches everything; <Search types={["persons", "publications"]} /> only the given types, in that order
 import type { CollectionEntry } from "astro:content";
 import { getPages, getPersons, getProjects, getPublications } from "@lib/content";
-import { formatTopic, SEARCH_TYPES, type SearchType } from "@lib/search";
+import { canonicalTopics, formatTopic, SEARCH_TYPES, type SearchType } from "@lib/search";
 import PageCard from "@components/PageCard.astro";
 import PersonCard from "@components/PersonCard.astro";
 import ProjectCard from "@components/ProjectCard.astro";
@@ -64,21 +64,21 @@ const facetsFor = (entry: CollectionEntry<SearchType>) => {
                 year: [],
                 person: [entry.id],
                 project: [...(projectIdsByPerson.get(entry.id) ?? [])],
-                topic: [...(topicsByPerson.get(entry.id) ?? [])],
+                topic: canonicalTopics([...(topicsByPerson.get(entry.id) ?? [])]),
             };
         case "projects":
             return {
                 year: [],
                 person: [...new Set([entry.data.contact.id, ...entry.data.involved.map(({ id }) => id)])],
                 project: [entry.id],
-                topic: entry.data.topics,
+                topic: canonicalTopics(entry.data.topics),
             };
         case "publications":
             return {
                 year: [String(entry.data.year)],
                 person: entry.data.authors.filter((id) => personIds.has(id)),
                 project: entry.data.project ? [entry.data.project.id] : [],
-                topic: entry.data.topics,
+                topic: canonicalTopics(entry.data.topics),
             };
         default:
             return { year: [], person: [], project: [], topic: [] };
@@ -86,11 +86,11 @@ const facetsFor = (entry: CollectionEntry<SearchType>) => {
 };
 
 const years = [...new Set(publications.map(({ data }) => data.year))].sort((a, b) => b - a);
-const topics = [...new Set([
+const topics = canonicalTopics([
     ...persons.flatMap(({ data }) => data.keywords),
     ...projects.flatMap(({ data }) => data.topics),
     ...publications.flatMap(({ data }) => data.topics),
-])].sort();
+]).sort();
 const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) => label.toLowerCase()))}`;
 ---
 

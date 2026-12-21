@@ -1,4 +1,11 @@
 import { getCollection } from "astro:content";
+import { withPersonKeywords } from "./person-keywords";
+
+const personSources = import.meta.glob<string>("/src/content/persons/**/*.{md,mdx}", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+});
 
 // single source of truth for collection routes (see src/pages/projects, src/pages/people)
 export const ROUTES = {
@@ -30,7 +37,13 @@ export async function getProjects(person?: string) {
 
 // persons, alphabetically; or in the given order of ids
 export async function getPersons(ids?: string[]) {
-    const persons = await getCollection("persons");
+    const persons = (await getCollection("persons")).map((person) => {
+        const source = person.filePath && personSources[`/${person.filePath}`];
+        if (source === undefined) {
+            throw new Error(`Missing source file for person "${person.id}" (${person.filePath ?? "no file path"})`);
+        }
+        return withPersonKeywords(person, source);
+    });
     return ids
         ? ids.flatMap((id) => persons.filter((p) => p.id === id))
         : persons.sort((a, b) => a.data.name.localeCompare(b.data.name));

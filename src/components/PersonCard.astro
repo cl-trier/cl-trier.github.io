@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { Image } from "astro:assets";
 import { personHref } from "@lib/content";
-import { formatTopic } from "@lib/search";
+import { canonicalTopics, formatTopic } from "@lib/search";
 
 interface Props {
     person: CollectionEntry<"persons">;
@@ -15,9 +15,10 @@ interface Props {
 const { person, headingLevel = 3, compact = false, keywords = [] } = Astro.props;
 const { name, position, image, links } = person.data;
 const { Content } = await render(person);
+const displayedKeywords = canonicalTopics(keywords);
 ---
 
-<article id={`person-${person.id}`} class:list={["not-prose flex flex-col sm:flex-row", compact ? "gap-3" : "gap-4"]}>
+<article id={`person-${person.id}`} class:list={["not-prose flex", compact ? "flex-row gap-3" : "flex-col gap-4 sm:flex-row"]}>
     {image && (
         <Image
             src={image}
@@ -27,7 +28,7 @@ const { Content } = await render(person);
             class:list={["shrink-0 rounded-full object-cover bg-slate-100", compact ? "size-20" : "size-32"]}
         />
     )}
-    <div class="flex flex-col gap-2">
+    <div class="flex min-w-0 flex-col gap-2">
         <header>
             {headingLevel === 1 ? (
                 <h1 class="text-lg font-bold">
@@ -49,9 +50,9 @@ const { Content } = await render(person);
                 <Content />
             </div>
         )}
-        {keywords.length > 0 && (
+        {displayedKeywords.length > 0 && (
             <ul class="flex flex-wrap gap-2 text-xs text-slate-600" aria-label="Person keywords">
-                {keywords.map((keyword) => (
+                {displayedKeywords.map((keyword) => (
                     <li class="rounded-full bg-slate-100 px-2 py-1">{formatTopic(keyword)}</li>
                 ))}
             </ul>
