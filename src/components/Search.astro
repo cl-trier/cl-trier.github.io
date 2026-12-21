@@ -165,8 +165,9 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                 </select>
             </label>
         </div>
-        <p role="status" data-search-status data-hint={hint} class="px-4 pt-3 text-xs text-slate-500">{hint}</p>
-        <div data-search-results class="flex min-h-0 flex-1 flex-col gap-10 overflow-y-auto p-4 pb-8"></div>
+        <div data-search-results class="flex min-h-0 flex-1 flex-col gap-10 overflow-y-auto p-4 pb-8">
+            <p role="status" data-search-status data-hint={hint} class="relative shrink-0 text-xs text-slate-500">{hint}</p>
+        </div>
     </dialog>
 
     <!-- inert: the cards are cloned into the results when they match, so their ids and images never clash with or load on the page -->
@@ -333,7 +334,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(groups.map(({ label }) =
                     return [section];
                 });
 
-                results.replaceChildren(...sections);
+                results.replaceChildren(status, ...sections);
+                results.scrollTop = 0;
                 status.textContent =
                     terms.length === 0 && !hasFilters
                         ? (status.dataset.hint ?? "")

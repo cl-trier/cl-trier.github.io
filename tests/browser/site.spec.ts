@@ -336,10 +336,31 @@ test("search filters publications by year, person, project, and topic", async ({
     await expect(dialog.getByRole("status")).toContainText("1 result");
 
     await dialog.getByLabel("Filter by project").selectOption("2026--emosci");
-    await expect(results).toBeEmpty();
+    await expect(results.locator("[data-search-group]")).toHaveCount(0);
     await expect(dialog.getByRole("status")).toContainText("No results");
 
     await dialog.getByRole("button", { name: "Clear search and filters" }).click();
     await expect(dialog.getByLabel("Filter by project")).toHaveValue("");
     await expect(input).toHaveValue("");
+});
+
+test("search result count scrolls with the results", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    const results = dialog.locator("[data-search-results]");
+    const status = dialog.getByRole("status");
+    await dialog.getByRole("searchbox").fill("e");
+
+    await results.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+    });
+
+    const isScrolledOut = await status.evaluate((element) => {
+        const results = element.closest("[data-search-results]");
+        return results !== null && element.getBoundingClientRect().bottom <= results.getBoundingClientRect().top;
+    });
+    expect(isScrolledOut).toBe(true);
 });
