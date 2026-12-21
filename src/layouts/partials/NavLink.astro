@@ -13,6 +13,7 @@ const active = currentPath(Astro.url) === href;
 <a
     class:list={[className, "hover:underline underline-offset-4", { "font-bold underline": active }]}
     href={href}
+    aria-current={active ? "page" : undefined}
 >
     <slot />
 </a>

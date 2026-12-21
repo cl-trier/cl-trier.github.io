@@ -11,21 +11,49 @@ const { items, vertical = false } = Astro.props;
 ---
 
 <ul class:list={["flex", vertical ? "flex-col gap-2" : "gap-8 whitespace-nowrap"]}>
-    {items.map((item) => (
+    {items.map((item, index) => (
         <li class:list={{ "relative group": !vertical }}>
-            <NavLink href={item.href}>{item.label}</NavLink>
+            <NavLink href={item.href}>
+                <span class="inline-flex items-center gap-1.5">
+                    {item.label}
+                    {item.children.length > 0 && !vertical && (
+                        <svg
+                            aria-hidden="true"
+                            class="size-3.5 text-slate-500"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                        >
+                            <path
+                                fill-rule="evenodd"
+                                d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
+                    )}
+                </span>
+            </NavLink>
             {item.children.length > 0 && (
                 <ul
                     class:list={[
                         "flex-col gap-2",
                         vertical
                             ? "flex mt-2 pl-4"
-                            : "absolute right-0 top-full z-10 hidden min-w-max bg-slate-100 p-4 group-hover:flex group-focus-within:flex",
+                            : [
+                                  "absolute top-full z-50 hidden min-w-48 max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain rounded-md border border-slate-200 bg-white p-2 shadow-lg group-hover:flex group-focus-within:flex",
+                                  index === items.length - 1 ? "right-0" : "left-0",
+                              ],
                     ]}
                 >
                     {item.children.map((child) => (
                         <li>
-                            <NavLink href={child.href} class="text-sm block px-2">{child.label}</NavLink>
+                            <NavLink
+                                href={child.href}
+                                class={vertical
+                                    ? "text-sm block px-2"
+                                    : "text-sm block rounded px-3 py-3 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"}
+                            >
+                                {child.label}
+                            </NavLink>
                         </li>
                     ))}
                 </ul>
