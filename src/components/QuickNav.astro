@@ -42,16 +42,16 @@ const label = "on this page";
 ---
 
 {items.length > 0 && (
-    <aside data-quick-nav class="not-prose sticky top-2 z-10 my-8 rounded-md border border-slate-300 bg-white/95 shadow-sm backdrop-blur-sm">
+    <aside data-quick-nav class="not-prose sticky top-4 z-10 my-8 rounded-md border border-slate-300 bg-white/95 shadow-sm backdrop-blur-sm has-[details[open]]:rounded-b-none">
         <div class="flex items-stretch">
             <details open={open} class="group min-w-0 flex-1">
-                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 select-none group-open:bg-slate-200 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 [&::-webkit-details-marker]:hidden">
-                    <span class="text-xs font-bold italic">{label}</span>
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 select-none hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 [&::-webkit-details-marker]:hidden">
+                    <span class="text-xs font-bold italic transition-opacity group-open:opacity-50">{label}</span>
                     <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M3 6l5 5 5-5" />
                     </svg>
                 </summary>
-                <nav aria-label={label} class="absolute inset-x-0 top-full max-h-[min(60dvh,28rem)] overflow-y-auto rounded-b-md border border-t-0 border-slate-300 bg-white px-4 py-4 shadow-lg">
+                <nav aria-label={label} class="absolute top-full -right-px -left-px max-h-[min(60dvh,28rem)] overflow-y-auto rounded-b-md border border-slate-300 bg-white px-4 py-4 shadow-lg">
                     <ul class="flex flex-col gap-1">
                         {items.map((item) =>
                             item === "divider" ? (
