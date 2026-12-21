@@ -2,18 +2,19 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { Image } from "astro:assets";
-import { personHref } from "@lib/content";
+import { personHref, projectHref } from "@lib/content";
 import { canonicalTopics } from "@lib/search";
 import TopicTag from "@components/TopicTag.astro";
 
 interface Props {
     person: CollectionEntry<"persons">;
+    projects?: CollectionEntry<"projects">[];
     headingLevel?: 1 | 2 | 3;
     compact?: boolean;
     keywords?: string[];
 }
 
-const { person, headingLevel = 3, compact = false, keywords = [] } = Astro.props;
+const { person, projects = [], headingLevel = 3, compact = false, keywords = [] } = Astro.props;
 const { name, position, image, links } = person.data;
 const { Content } = await render(person);
 const displayedKeywords = canonicalTopics(keywords);
@@ -54,6 +55,20 @@ const displayedKeywords = canonicalTopics(keywords);
         {!compact && (
             <div class="prose prose-sm">
                 <Content />
+            </div>
+        )}
+        {projects.length > 0 && (
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                <span class="font-semibold">Projects</span>
+                <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
+                    {projects.map((project) => (
+                        <li>
+                            <a class="underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
+                                {project.data.shortTitle}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
             </div>
         )}
         {displayedKeywords.length > 0 && (

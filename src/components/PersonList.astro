@@ -1,5 +1,5 @@
 ---
-import { getPersons } from "@lib/content";
+import { getPersons, getProjects } from "@lib/content";
 import PersonCard from "@components/PersonCard.astro";
 
 interface Props {
@@ -8,12 +8,14 @@ interface Props {
     headingLevel?: 2 | 3;
     compact?: boolean;
     showKeywords?: boolean;
+    showProjects?: boolean;
 }
 
-const { ids, limit, headingLevel = 3, compact = false, showKeywords = false } = Astro.props;
+const { ids, limit, headingLevel = 3, compact = false, showKeywords = false, showProjects = false } = Astro.props;
 
 let persons = await getPersons(ids);
 if (limit) persons = persons.slice(0, limit);
+const projects = showProjects ? await getProjects() : [];
 ---
 
 {persons.length > 0 && (
@@ -24,6 +26,10 @@ if (limit) persons = persons.slice(0, limit);
                 <li>
                     <PersonCard
                         person={person}
+                        projects={projects.filter((project) =>
+                            project.data.contact.id === person.id ||
+                            project.data.involved.some(({ id }) => id === person.id)
+                        )}
                         headingLevel={headingLevel}
                         compact={compact}
                         keywords={showKeywords ? person.data.keywords : []}

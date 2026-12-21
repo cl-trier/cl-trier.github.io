@@ -158,6 +158,15 @@ test("homepage people form two columns on desktop and one on mobile", async ({ p
     expect(mobileColumns).toBe(1);
 });
 
+test("people overview shows each person's projects and keywords", async ({ page }) => {
+    await page.goto("/people/");
+
+    await expect(page.locator("main article[id^='person-'] ul[aria-label='Person keywords']")).toHaveCount(8);
+    await expect(page.locator("#person-achim-rettinger ul[aria-label='Person projects'] a")).toHaveCount(3);
+    await expect(page.locator("#person-simon-muenker ul[aria-label='Person projects']")).toContainText("TWON");
+    await expect(page.locator("#person-christoph-hau ul[aria-label='Person projects']")).toContainText("kuKI");
+});
+
 test("homepage people show text beside portraits on desktop and mobile", async ({ page }) => {
     for (const width of [1280, 375, 320]) {
         await page.setViewportSize({ width, height: 900 });
