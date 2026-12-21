@@ -14,6 +14,16 @@ export type SearchType = keyof typeof SEARCH_TYPES;
 
 export type Range = [start: number, end: number];
 
+export const formatTopic = (topic: string) => ({
+    "computational-social-science": "Computational social science",
+    "discourse-analysis": "Discourse analysis",
+    "language-models": "Language models",
+    "model-evaluation": "Model evaluation",
+    "multilingual-nlp": "Multilingual NLP",
+    "social-media": "Social media",
+    "synthetic-text": "Synthetic text",
+}[topic] ?? topic.replaceAll("-", " "));
+
 // normalizes per character, so every normalized character maps back to its source range [start, end)
 function normalizeWithOffsets(value: string) {
     let text = "";

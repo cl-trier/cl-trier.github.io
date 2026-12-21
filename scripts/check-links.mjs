@@ -23,7 +23,7 @@ for (const file of htmlFiles) {
     const references = [...html.matchAll(/(?:href|src)="([^"#?][^"]*)"/g)].map((match) => match[1]);
     for (const reference of references) {
         if (/^(?:https?:|mailto:|tel:|data:|javascript:)/.test(reference)) continue;
-        const clean = reference.replace(/^\.\//, "");
+        const clean = reference.split(/[?#]/, 1)[0].replace(/^\.\//, "");
         const resolved = clean.startsWith("/")
             ? path.join(dist, clean)
             : path.resolve(path.dirname(file), clean);

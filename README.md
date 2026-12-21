@@ -55,6 +55,19 @@ The file name (without `.md` or `.mdx`) is the record ID. Page, person and proje
 
 Project `contact` and `involved` values, and a publication's optional `project`, must refer to existing record IDs. Publication author values can be person IDs (to link to profiles) or names for co-authors without a profile. Publication `link` is optional.
 
+Projects and publications can also define `topics` (for example, `language-models` or `social-media`) for the global search filters. Their optional `resources` list supports typed links:
+
+```yaml
+topics:
+  - language-models
+resources:
+  - type: dataset
+    label: Dataset
+    url: https://example.org/dataset
+```
+
+Resource types are `paper`, `dataset`, `code`, `project`, and `other`. Use verified public URLs; publication `link` and the publication's `project` reference continue to provide its paper and project-page links.
+
 Page records use their path under `src/content/pages/` as their URL. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, or `draft: true` to hide it from navigation and search and mark it `noindex`.
 
 Global site details and footer links are in `src/content/site/config.json`. Collection schemas and defaults are defined in `src/content.config.ts`; shared routes and content helpers are in `src/lib/content.ts`.

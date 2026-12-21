@@ -64,6 +64,34 @@ test("KONVENS landing page shows the proposal deadline below the parrot", async 
         return !!banner && !!parrot && Boolean(parrot.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(parrotPrecedesBanner).toBe(true);
+
+    await expect(page.getByRole("heading", { name: "Practical information" })).toBeVisible();
+    await expect(page.getByText("Exact venue and accessibility", { exact: false })).toBeVisible();
+    await expect(page.getByText("Travel and accommodation", { exact: false })).toBeVisible();
+});
+
+test("KONVENS calls page links to the practical-information section", async ({ page }) => {
+    await page.goto("/konvens-2027/calls/");
+
+    await expect(page.getByRole("link", { name: "Practical information" })).toHaveAttribute(
+        "href",
+        "/konvens-2027/#practical-information",
+    );
+    await page.goto("/konvens-2027/");
+    await expect(page.locator("#practical-information")).toHaveCount(1);
+});
+
+test("homepage introduces the group and links to compact content previews", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByText(/We study how language is used in digital spaces/)).toBeVisible();
+    await expect(page.getByText(/currently in development/i)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Browse all projects →" })).toHaveAttribute("href", "/projects/");
+    await expect(page.getByRole("link", { name: "Meet the full team →" })).toHaveAttribute("href", "/people/");
+    await expect(page.getByRole("link", { name: "Browse all publications →" })).toHaveAttribute("href", "/publications/");
+    await expect(page.locator("main article[id^='project-']")).toHaveCount(2);
+    await expect(page.locator("main article[id^='person-']")).toHaveCount(4);
+    await expect(page.locator("main article[id^='publication-']")).toHaveCount(4);
 });
 
 test("KONVENS about page shows the highlighted venue in a banner", async ({ page }) => {
@@ -166,4 +194,30 @@ test("search opens, receives focus, and closes with the keyboard", async ({ page
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
+});
+
+test("search filters publications by year, person, project, and topic", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Search pages, people, projects, and publications/ }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    const input = page.getByRole("searchbox");
+    const results = dialog.locator("[data-search-results]");
+
+    await input.fill("empirical realism");
+    await dialog.getByLabel("Filter by publication year").selectOption("2026");
+    await dialog.getByLabel("Filter by person").selectOption("simon-muenker");
+    await dialog.getByLabel("Filter by project").selectOption("2023--twon");
+    await dialog.getByLabel("Filter by topic").selectOption("model-evaluation");
+
+    await expect(results.getByText(/Don't Trust Generative Agents to Mimic Communication/)).toBeVisible();
+    await expect(dialog.getByRole("status")).toContainText("1 result");
+
+    await dialog.getByLabel("Filter by project").selectOption("2026--emosci");
+    await expect(results).toBeEmpty();
+    await expect(dialog.getByRole("status")).toContainText("No results");
+
+    await dialog.getByRole("button", { name: "Clear search and filters" }).click();
+    await expect(dialog.getByLabel("Filter by project")).toHaveValue("");
+    await expect(input).toHaveValue("");
 });

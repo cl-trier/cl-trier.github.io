@@ -7,21 +7,22 @@ import { personHref } from "@lib/content";
 interface Props {
     person: CollectionEntry<"persons">;
     headingLevel?: 1 | 2 | 3;
+    compact?: boolean;
 }
 
-const { person, headingLevel = 3 } = Astro.props;
+const { person, headingLevel = 3, compact = false } = Astro.props;
 const { name, position, image, links } = person.data;
 const { Content } = await render(person);
 ---
 
-<article id={`person-${person.id}`} class="not-prose flex flex-col gap-4 sm:flex-row">
+<article id={`person-${person.id}`} class:list={["not-prose flex flex-col sm:flex-row", compact ? "gap-3" : "gap-4"]}>
     {image && (
         <Image
             src={image}
             alt={`Portrait of ${name}`}
             width={128 * 2}
             height={128 * 2}
-            class="size-32 shrink-0 rounded-full object-cover bg-slate-100"
+            class:list={["shrink-0 rounded-full object-cover bg-slate-100", compact ? "size-20" : "size-32"]}
         />
     )}
     <div class="flex flex-col gap-2">
@@ -41,10 +42,10 @@ const { Content } = await render(person);
             )}
             <p class="text-sm text-slate-500">{position}</p>
         </header>
-        <div class="prose prose-sm">
+        <div class:list={["prose prose-sm", { "line-clamp-2": compact }]}>
             <Content />
         </div>
-        {links.length > 0 && (
+        {!compact && links.length > 0 && (
             <ul class="flex flex-wrap gap-4 text-sm">
                 {links.map((link) => (
                     <li>

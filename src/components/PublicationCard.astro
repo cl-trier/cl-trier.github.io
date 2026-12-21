@@ -2,13 +2,16 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection, getEntry, render } from "astro:content";
 import { personHref, prettifyName, projectHref } from "@lib/content";
+import { formatTopic } from "@lib/search";
 
 interface Props {
     publication: CollectionEntry<"publications">;
+    compact?: boolean;
+    headingLevel?: 3 | 4;
 }
 
-const { publication } = Astro.props;
-const { title, authors, venue, link, project } = publication.data;
+const { publication, compact = false, headingLevel = 4 } = Astro.props;
+const { title, authors, venue, year, link, project, topics, resources } = publication.data;
 const { Content } = await render(publication);
 const allPersons = await getCollection("persons");
 // authors with a profile are linked; others are shown by their prettified name
@@ -22,15 +25,19 @@ const projectEntry = project ? await getEntry(project) : undefined;
 ---
 
 <article id={`publication-${publication.id}`} class="not-prose flex flex-col gap-1.5">
-    <h4 class="font-semibold leading-snug text-slate-900">
-        {link
-            ? (
-                <a class="hover:underline decoration-slate-400 underline-offset-4" href={link}>
-                    {title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span>
-                </a>
-            )
-            : title}
-    </h4>
+    {headingLevel === 3 ? (
+        <h3 class="font-semibold leading-snug text-slate-900">
+            {link
+                ? <a class="hover:underline decoration-slate-400 underline-offset-4" href={link}>{title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span></a>
+                : title}
+        </h3>
+    ) : (
+        <h4 class="font-semibold leading-snug text-slate-900">
+            {link
+                ? <a class="hover:underline decoration-slate-400 underline-offset-4" href={link}>{title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span></a>
+                : title}
+        </h4>
+    )}
     <p class="text-sm leading-relaxed text-slate-600">
         {persons.map((person, i) => (
             <>
@@ -46,6 +53,7 @@ const projectEntry = project ? await getEntry(project) : undefined;
         ))}
     </p>
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+        {compact && <span>{year}</span>}
         <span class="italic">{venue}</span>
         {projectEntry && (
             <a
@@ -54,13 +62,34 @@ const projectEntry = project ? await getEntry(project) : undefined;
             >{projectEntry.data.shortTitle}</a>
         )}
     </div>
-    <details class="group text-sm">
-        <summary data-search-ignore class="inline-flex cursor-pointer list-none items-center gap-1 text-slate-500 hover:text-slate-900 [&::-webkit-details-marker]:hidden">
-            <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">▸</span>
-            Abstract
-        </summary>
-        <div class="prose prose-sm mt-2 text-slate-700">
-            <Content />
-        </div>
-    </details>
+    {topics.length > 0 && (
+        <ul class="flex flex-wrap gap-2 text-xs text-slate-600" aria-label="Publication topics">
+            {topics.map((topic) => (
+                <li class="rounded-full bg-slate-100 px-2 py-1">{formatTopic(topic)}</li>
+            ))}
+        </ul>
+    )}
+    {resources.length > 0 && (
+        <ul class="flex flex-wrap gap-4 text-sm">
+            {resources.map((resource) => (
+                <li>
+                    <a class="underline underline-offset-4 hover:text-slate-500" href={resource.url}>
+                        <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{resource.type}</span>
+                        {resource.label}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    )}
+    {!compact && (
+        <details class="group text-sm">
+            <summary data-search-ignore class="inline-flex cursor-pointer list-none items-center gap-1 text-slate-500 hover:text-slate-900 [&::-webkit-details-marker]:hidden">
+                <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">▸</span>
+                Abstract
+            </summary>
+            <div class="prose prose-sm mt-2 text-slate-700">
+                <Content />
+            </div>
+        </details>
+    )}
 </article>

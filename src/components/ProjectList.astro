@@ -6,9 +6,10 @@ interface Props {
     person?: string;
     limit?: number;
     headingLevel?: 2 | 3;
+    compact?: boolean;
 }
 
-const { person, limit, headingLevel = 3 } = Astro.props;
+const { person, limit, headingLevel = 3, compact = false } = Astro.props;
 
 let projects = await getProjects(person);
 if (limit) projects = projects.slice(0, limit);
@@ -17,9 +18,9 @@ if (limit) projects = projects.slice(0, limit);
 {projects.length > 0 && (
     <>
         <slot />
-        <ul class="not-prose flex flex-col gap-10 my-8">
+        <ul class:list={["not-prose flex flex-col my-8", compact ? "gap-6" : "gap-10"]}>
             {projects.map((project) => (
-                <li><ProjectCard project={project} headingLevel={headingLevel} /></li>
+                <li><ProjectCard project={project} headingLevel={headingLevel} compact={compact} /></li>
             ))}
         </ul>
     </>
