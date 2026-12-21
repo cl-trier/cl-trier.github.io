@@ -6,12 +6,39 @@ metaDescription: "KONVENS 2027 at Trier University."
 ---
 
 import AsciiParrot from "@components/AsciiParrot.astro";
+import Banner from "@components/Banner.astro";
+
+<h1 class="sr-only">KONVENS 2027</h1>
 
 <AsciiParrot info={["KONVENS 2027", "", "Sep. 06-09, 2027", "", "Trier University"]} />
 
----
+<Banner
+  eyebrow="KONVENS 2027 · Proposal deadline"
+  title="Workshop, Tutorial & Shared Task Proposals"
+  class="mx-auto my-8 max-w-3xl"
+>
+  <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-xl font-bold text-slate-900">
+        <time datetime="2027-01-24T23:59:00+01:00">Sunday, January 24, 2027</time>
+      </p>
+      <p class="mt-1 text-sm text-slate-600">By 23:59 CET (Europe/Berlin)</p>
+      <p class="mt-3 max-w-prose text-sm text-slate-700">
+        Submit workshop, tutorial, and GermEval shared-task proposals by email.
+      </p>
+    </div>
+    <div class="flex shrink-0">
+      <a
+        class="inline-flex min-h-11 items-center justify-center rounded-md border-2 border-slate-900 px-4 py-2 font-semibold text-slate-900 underline underline-offset-4 hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        href="/konvens-2027/calls/"
+      >
+        Read the call
+      </a>
+    </div>
+  </div>
+</Banner>
 
-<h1 class="sr-only">KONVENS 2027</h1>
+---
 
 ## Linguistic Diversity in a World of Synthetic Text
 

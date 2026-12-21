@@ -1,0 +1,27 @@
+---
+
+interface Props {
+    eyebrow?: string;
+    title: string;
+    titleHref?: string;
+    headingLevel?: 2 | 3;
+    class?: string;
+}
+
+const { eyebrow = "Announcement", title, titleHref, headingLevel = 2, class: className = "" } = Astro.props;
+const Heading = headingLevel === 3 ? "h3" : "h2";
+---
+
+<aside
+    aria-label={title}
+    data-banner
+    class:list={["not-prose rounded-lg border-2 border-slate-900 p-6", className]}
+>
+    <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-600">{eyebrow}</p>
+        <Heading class="mt-1 text-2xl font-bold text-slate-950">
+            {titleHref ? <a class="hover:underline underline-offset-4" href={titleHref}>{title}</a> : title}
+        </Heading>
+        <slot />
+    </div>
+</aside>

@@ -45,6 +45,39 @@ test.describe("Generated routes", () => {
     }
 });
 
+test("KONVENS landing page shows the proposal deadline below the parrot", async ({ page }) => {
+    await page.goto("/konvens-2027/");
+
+    const banner = page.locator("[data-banner]");
+    await expect(banner).toBeVisible();
+    await expect(banner.getByRole("heading", { name: "Workshop, Tutorial & Shared Task Proposals" })).toBeVisible();
+    await expect(banner.locator("time")).toHaveAttribute("datetime", "2027-01-24T23:59:00+01:00");
+    await expect(banner.getByRole("link")).toHaveCount(1);
+    await expect(banner.getByRole("link", { name: "Read the call" })).toHaveAttribute(
+        "href",
+        "/konvens-2027/calls/",
+    );
+
+    const parrotPrecedesBanner = await page.evaluate(() => {
+        const banner = document.querySelector("[data-banner]");
+        const parrot = document.querySelector("[data-ascii-parrot]");
+        return !!banner && !!parrot && Boolean(parrot.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(parrotPrecedesBanner).toBe(true);
+});
+
+test("KONVENS about page shows the highlighted venue in a banner", async ({ page }) => {
+    await page.goto("/konvens-2027/about/");
+
+    const banner = page.locator("[data-banner]");
+    await expect(banner.getByRole("heading", { name: "JLCL", level: 3 })).toBeVisible();
+    await expect(banner.getByRole("link", { name: "JLCL" })).toHaveAttribute("href", "https://jlcl.org/");
+    await expect(banner.getByRole("link", { name: "ACL Anthology" })).toHaveAttribute(
+        "href",
+        "https://aclanthology.org/venues/jlcl/",
+    );
+});
+
 test.describe("Responsive layout", () => {
     for (const route of routes) {
         for (const width of viewportWidths) {
