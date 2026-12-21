@@ -10,9 +10,7 @@ links:
   - label: "Google Scholar"
     url: "https://scholar.google.com/citations?hl=en&user=Vv2-j9gAAAAJ"
 keywords:
-  - language-models
-  - model-evaluation
-  - argumentation
+  - narrative analysis
   - interpretability
 ---
 

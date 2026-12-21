@@ -8,8 +8,8 @@ links:
   - label: "Trier University"
     url: "https://www.uni-trier.de"
 keywords:
-  - machine-learning
-  - natural-language-understanding
+  - social simulation
+
   - knowledge-representation
 ---
 

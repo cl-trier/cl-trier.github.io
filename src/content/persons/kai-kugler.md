@@ -12,7 +12,6 @@ links:
   - label: "ORCID"
     url: "https://orcid.org/0000-0003-4487-8360"
 keywords:
-  - language-models
   - synthetic-text
   - quantitative-linguistics
 ---

@@ -12,8 +12,6 @@ links:
   - label: "Google Scholar"
     url: "https://scholar.google.com/citations?user=Y3illxAAAAAJ"
 keywords:
-  - language-models
-  - model-evaluation
   - psychometrics
   - social-simulation
 ---
