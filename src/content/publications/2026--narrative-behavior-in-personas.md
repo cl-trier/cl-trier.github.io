@@ -5,7 +5,7 @@ authors:
   - rutvi-baloni
   - achim-rettinger
   - walter-laurito
-venue: "WNUT @ EMNLP"
+venue: "AI Transparency Journal"
 year: 2026
 link: "https://www.aitj.org/index.php/journal/article/view/17"
 ---
