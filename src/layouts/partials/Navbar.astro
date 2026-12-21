@@ -54,7 +54,7 @@ const menus = groups.filter((group) => group.length > 0);
                 </summary>
                 <div
                     id="mobile-menu"
-                    class="absolute inset-x-0 top-full z-20 mt-2 flex max-h-[calc(100dvh-8rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-md border border-slate-200 bg-slate-100 p-3 shadow-lg"
+                    class="absolute inset-x-0 top-full z-20 mt-2 hidden max-h-[calc(100dvh-8rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-md border border-slate-200 bg-slate-100 p-3 shadow-lg group-open/mobile-menu:flex"
                 >
                     {menus.map((items, i) => (
                         <>

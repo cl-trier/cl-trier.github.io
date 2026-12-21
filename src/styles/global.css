@@ -1,2 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+.prose h1 {
+    overflow-wrap: anywhere;
+}

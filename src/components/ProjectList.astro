@@ -5,9 +5,10 @@ import ProjectCard from "@components/ProjectCard.astro";
 interface Props {
     person?: string;
     limit?: number;
+    headingLevel?: 2 | 3;
 }
 
-const { person, limit } = Astro.props;
+const { person, limit, headingLevel = 3 } = Astro.props;
 
 let projects = await getProjects(person);
 if (limit) projects = projects.slice(0, limit);
@@ -18,7 +19,7 @@ if (limit) projects = projects.slice(0, limit);
         <slot />
         <ul class="not-prose flex flex-col gap-10 my-8">
             {projects.map((project) => (
-                <li><ProjectCard project={project} /></li>
+                <li><ProjectCard project={project} headingLevel={headingLevel} /></li>
             ))}
         </ul>
     </>

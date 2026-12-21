@@ -5,9 +5,10 @@ import PersonCard from "@components/PersonCard.astro";
 interface Props {
     ids?: string[];
     limit?: number;
+    headingLevel?: 2 | 3;
 }
 
-const { ids, limit } = Astro.props;
+const { ids, limit, headingLevel = 3 } = Astro.props;
 
 let persons = await getPersons(ids);
 if (limit) persons = persons.slice(0, limit);
@@ -18,7 +19,7 @@ if (limit) persons = persons.slice(0, limit);
         <slot />
         <ul class="not-prose flex flex-col gap-10 my-8">
             {persons.map((person) => (
-                <li><PersonCard person={person} /></li>
+                <li><PersonCard person={person} headingLevel={headingLevel} /></li>
             ))}
         </ul>
     </>

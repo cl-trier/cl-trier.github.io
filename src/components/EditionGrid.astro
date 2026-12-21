@@ -37,7 +37,7 @@ const { title, editions } = Astro.props;
                 <div class="flex items-baseline justify-between gap-2">
                     <span class="text-2xl font-bold tabular-nums">{year}</span>
                     {ordinal && (
-                        <span class:list={["text-xs", current ? "text-slate-300" : "text-slate-400"]}>{ordinal}</span>
+                        <span class:list={["text-xs", current ? "text-slate-300" : "text-slate-600"]}>{ordinal}</span>
                     )}
                 </div>
                 <span class:list={["font-semibold", current ? "text-slate-100" : "text-slate-700"]}>{city}</span>

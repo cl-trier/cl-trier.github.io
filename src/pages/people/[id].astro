@@ -18,7 +18,7 @@ const { person } = Astro.props;
     title={`${person.data.name} | People | ${CONFIG.name}`}
     description={`${person.data.name}, ${person.data.position} at ${CONFIG.name}: profile, projects, and publications.`}
 >
-    <PersonCard person={person} />
+    <PersonCard person={person} headingLevel={1} />
     <ProjectList person={person.id}>
         <h2>Projects</h2>
     </ProjectList>
