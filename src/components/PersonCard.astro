@@ -19,7 +19,12 @@ const { Content } = await render(person);
 const displayedKeywords = canonicalTopics(keywords);
 ---
 
-<article id={`person-${person.id}`} class:list={["not-prose flex", compact ? "flex-row gap-3" : "flex-col gap-4 sm:flex-row"]}>
+<article id={`person-${person.id}`} class:list={[
+    "not-prose",
+    compact
+        ? "grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-3"
+        : "flex flex-col gap-5 sm:flex-row sm:gap-6",
+]}>
     {image && (
         <Image
             src={image}
@@ -29,8 +34,8 @@ const displayedKeywords = canonicalTopics(keywords);
             class:list={["shrink-0 rounded-full object-cover bg-slate-100", compact ? "size-20" : "size-32"]}
         />
     )}
-    <div class="flex min-w-0 flex-col gap-2">
-        <header>
+    <div class:list={[compact ? "contents" : "flex min-w-0 flex-col gap-4"]}>
+        <header class:list={["space-y-1", compact && "self-center"]}>
             {headingLevel === 1 ? (
                 <h1 class="text-lg font-bold">
                     <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
@@ -52,7 +57,10 @@ const displayedKeywords = canonicalTopics(keywords);
             </div>
         )}
         {displayedKeywords.length > 0 && (
-            <ul class="flex flex-wrap gap-2 text-xs text-slate-600" aria-label="Person keywords">
+            <ul class:list={[
+                "flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600",
+                compact && "col-span-2",
+            ]} aria-label="Person keywords">
                 {displayedKeywords.map((keyword) => (
                     <li><TopicTag topic={keyword} /></li>
                 ))}
