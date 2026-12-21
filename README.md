@@ -1,47 +1,60 @@
-# Astro Starter Kit: Minimal
+# Computational Linguistics at Trier University
+
+The department website is a statically generated [Astro](https://astro.build/) site, published to GitHub Pages. Most pages and research records are maintained as Markdown or MDX in `src/content/`.
+
+## Requirements
+
+- Node.js 22 (the version used by CI)
+- npm
+
+Install dependencies with `npm ci`.
+
+## Local development
 
 ```sh
-npm create astro@latest -- --template minimal
+npm run dev
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/minimal)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/minimal)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/minimal/devcontainer.json)
+Astro serves the site at <http://localhost:4321/> and reloads content and code changes as they are saved.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Before opening a pull request, run:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run check
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+This validates content references, runs Astro diagnostics and a production build, then checks built HTML for broken internal links and assets. Other useful commands:
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+| Command | Purpose |
+| --- | --- |
+| `npm run check:content` | Validate required content fields and references |
+| `npm run build` | Run Astro diagnostics and generate the production site in `dist/` |
+| `npm run check:links` | Build the site and check its internal links and assets |
+| `npm run preview` | Preview the production build locally |
 
-Any static assets, like images, can be placed in the `public/` directory.
+For browser changes, also preview the site at 320, 375, 768, 1024 and 1280 CSS pixels wide. Check for horizontal overflow, use the mobile menu with a keyboard, and verify that search can be opened, focused, and closed with Escape. Check page landmarks, heading order, link names and image alternative text. These browser checks are currently manual; `npm run check` does not run an accessibility or responsive browser suite.
 
-## 🧞 Commands
+## Editing content
 
-All commands are run from the root of the project, from a terminal:
+Add or update records in the matching collection directory:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+| Content | Location | Required frontmatter |
+| --- | --- | --- |
+| Site pages | `src/content/pages/` | `menuLabel`, `metaTitle` (`metaDescription` is optional) |
+| People | `src/content/persons/` | `name`, `position` |
+| Projects | `src/content/projects/` | `title`, `shortTitle`, `funding`, `duration`, `contact` |
+| Publications | `src/content/publications/` | `title`, `authors`, `venue`, `year` |
 
-## 👀 Want to learn more?
+The file name (without `.md` or `.mdx`) is the record ID. Page, person and project IDs are used in their URLs; IDs also connect related content. For example, `src/content/persons/jane-doe.md` creates the person ID `jane-doe`. Person images and project logos are stored alongside their collection records; use paths relative to the record file.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Project `contact` and `involved` values, and a publication's optional `project`, must refer to existing record IDs. Publication author values can be person IDs (to link to profiles) or names for co-authors without a profile. Publication `link` is optional.
+
+Page records use their path under `src/content/pages/` as their URL. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, or `draft: true` to hide it from navigation and search and mark it `noindex`.
+
+Global site details and footer links are in `src/content/site/config.json`. Collection schemas and defaults are defined in `src/content.config.ts`; shared routes and content helpers are in `src/lib/content.ts`.
+
+The homepage and index routes are composed from Astro components in `src/components/`. The people, projects and publication feeds are generated at `/rss/people.xml`, `/rss/projects.xml` and `/rss/publications.xml`.
+
+## Deployment
+
+GitHub Actions runs `npm run check` for pull requests. A push to `main` runs the validation and production build, then deploys `dist/` to GitHub Pages. The workflow also checks the deployed homepage and RSS feeds.
