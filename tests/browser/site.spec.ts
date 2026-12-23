@@ -228,6 +228,25 @@ test("people overview shows names beside portraits on phones", async ({ page }) 
     }
 });
 
+test("project logos on phones sit in boxes as wide as the logo", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    for (const route of ["/", "/projects/", "/projects/2023--twon/"]) {
+        await page.goto(route);
+        const boxes = await page.locator("main [data-project-logo]").all();
+        expect(boxes.length).toBeGreaterThan(0);
+        for (const box of boxes) {
+            const image = box.locator("img");
+            await image.scrollIntoViewIfNeeded();
+            await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+            const outer = (await box.boundingBox())!;
+            const inner = (await image.boundingBox())!;
+            const ratio = await image.evaluate((img: HTMLImageElement) => img.naturalWidth / img.naturalHeight);
+            expect(Math.abs(inner.width - inner.height * ratio)).toBeLessThan(2);
+            expect(Math.abs(outer.width - inner.width - 34)).toBeLessThan(1); // padding and border
+        }
+    }
+});
+
 test("topic tags are lowercase and include all topics with merged labels", async ({ page }) => {
     for (const route of ["/", "/projects/", "/publications/"]) {
         await page.goto(route);

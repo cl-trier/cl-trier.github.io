@@ -23,14 +23,23 @@ const formatMonth = (date: Date) =>
 const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(duration.end) : "ongoing"}`;
 ---
 
+<!-- logo on phones: a bordered box as wide as the logo; from sm on a fixed column, so the texts of a list align -->
 <article id={`project-${project.id}`} class:list={["not-prose flex flex-col sm:flex-row", compact ? "gap-4" : "gap-6"]}>
     {logo && (
-        <Image
-            src={logo}
-            alt={`${title} logo`}
-            width={96 * 2}
-            class:list={["shrink-0 object-contain", compact ? "size-16" : "size-24"]}
-        />
+        <div
+            data-project-logo
+            class:list={[
+                "flex w-fit max-w-full shrink-0 rounded-lg border border-slate-200 bg-white p-4 sm:rounded-none sm:border-0 sm:p-0",
+                compact ? "h-20 sm:size-16" : "h-24 sm:size-24",
+            ]}
+        >
+            <Image
+                src={logo}
+                alt={`${title} logo`}
+                width={240 * 2}
+                class="h-full w-auto max-w-full object-contain sm:w-full"
+            />
+        </div>
     )}
     <div class="flex min-w-0 flex-col gap-3">
         <header class="space-y-1">
