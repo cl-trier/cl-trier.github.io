@@ -65,10 +65,10 @@ const showTags = projects.length > 0 || displayedKeywords.length > 0;
     {(showLinks || showTags) && (
         <div class:list={["col-start-2 row-start-2 min-w-0", { "sm:col-start-1 sm:row-start-3": !compact }]}>
             {showLinks && (
-                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Person links">
+                <ul class="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600" aria-label="Person links">
                     {links.map((link) => (
                         <li>
-                            <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                            <a class="flex min-h-6 items-center rounded-full border border-slate-300 px-2 leading-tight hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" href={link.url}>
                                 {link.label}
                             </a>
                         </li>
