@@ -11,7 +11,7 @@ interface CalendarEvent {
 }
 
 // All-day events (ISO dates, inclusive end) keep the file independent of time zones.
-// Keep in sync with src/content/pages/konvens-2027/dates.mdx.
+// Keep in sync with src/content/pages/konvens-2027/dates.mdx (checked by tests/browser/site-metadata.spec.ts).
 const EVENTS: CalendarEvent[] = [
     { id: "conference", summary: "KONVENS 2027", start: "2027-09-06", end: "2027-09-09", description: "Trier University" },
     { id: "workshops-full", summary: "KONVENS 2027: Workshops, Tutorials, Shared Tasks (full day)", start: "2027-09-06" },

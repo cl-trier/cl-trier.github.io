@@ -88,6 +88,18 @@ test("draft pages are found by their frontmatter", ({}, testInfo) => {
     expect([...draftPaths(directory)].sort()).toEqual(["/section/", "/section/page/"]);
 });
 
+test("the KONVENS calendar has the dates of the dates page", () => {
+    const calendar = readFileSync(path.join(dist, "konvens-2027/konvens-2027.ics"), "utf8");
+    const dates = readFileSync(path.join(dist, "konvens-2027/dates/index.html"), "utf8");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const inCalendar = new Set([...calendar.matchAll(/^DTSTART;VALUE=DATE:(\d{8})/gm)].map((match) => match[1]));
+    // "Jan. 24 (Sun), 2027"
+    const onPage = new Set([...dates.matchAll(/([A-Z][a-z]{2})\. (\d{2}) \([A-Z][a-z]{2}\), (\d{4})/g)]
+        .map(([, month, day, year]) => `${year}${String(months.indexOf(month) + 1).padStart(2, "0")}${day}`));
+    expect(onPage.size).toBeGreaterThan(5);
+    expect([...inCalendar].sort()).toEqual([...onPage].sort());
+});
+
 test.describe("feeds", () => {
     const feed = (name: string) => readFileSync(path.join(dist, "rss", `${name}.xml`), "utf8");
     const items = (xml: string) => xml.split("<item>").slice(1);
