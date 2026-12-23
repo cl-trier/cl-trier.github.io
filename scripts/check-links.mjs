@@ -43,7 +43,13 @@ for (const file of htmlFiles) {
         const resolved = clean.startsWith("/")
             ? path.join(dist, clean)
             : path.resolve(path.dirname(file), clean);
-        if (isFile(resolved)) continue;
+        if (isFile(resolved)) {
+            // GitHub Pages answers a page URL without its trailing slash with a redirect
+            if (!clean.endsWith("/") && fs.statSync(resolved, { throwIfNoEntry: false })?.isDirectory()) {
+                missing.add(`${path.relative(dist, file)} -> ${reference} (add a trailing slash)`);
+            }
+            continue;
+        }
         missing.add(`${path.relative(dist, file)} -> ${reference}`);
     }
 }
