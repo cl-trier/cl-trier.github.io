@@ -1,11 +1,11 @@
 # Computational Linguistics at Trier University
 
-The department website is a statically generated [Astro](https://astro.build/) site, published to GitHub Pages. Most pages and research records are maintained as Markdown or MDX in `src/content/`.
+The department website, <https://cl-trier.github.io/>, is a statically generated [Astro](https://astro.build/) site, published to GitHub Pages. Most pages and research records are maintained as Markdown or MDX in `src/content/`.
 
 ## Requirements
 
-- Node.js 24 (the version in `.nvmrc`, which CI uses; Node 22 also works)
-- npm
+- Node.js 24 (the version in `.nvmrc`, which CI uses; Node 22.23.4 or later also works)
+- npm 11.11 or later
 
 Install dependencies with `npm ci`.
 
@@ -17,14 +17,14 @@ npm run dev
 
 Astro serves the site at <http://localhost:4321/> and reloads content and code changes as they are saved.
 
-Before opening a pull request, run:
+Before opening a pull request, run the same check as CI:
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium   # once, and after Playwright updates
 npm run check
 ```
 
-This validates content references, runs Astro diagnostics and a production build, checks built HTML for broken or redirecting internal links, assets, preview images and canonical URLs, then runs the browser suite against the local production preview. The suite smoke-tests every generated HTML route, checks for horizontal overflow at 320, 375, 768, 1024 and 1280 CSS pixels, exercises the mobile menu and search with the keyboard, checks page metadata and feeds, and runs axe accessibility checks for each route. Those checks include heading structure, image alternatives, and color contrast.
+This validates content references, runs Astro diagnostics and a production build, checks built HTML for broken or redirecting internal links, assets, preview images and canonical URLs, checks the structured data (JSON-LD) of each page, then runs the browser suite against the local production preview. The suite smoke-tests every generated HTML route, checks for horizontal overflow at 320, 375, 768, 1024 and 1280 CSS pixels, exercises the mobile menu and search with the keyboard, checks page metadata and feeds, and runs axe accessibility checks for each route. Those checks include heading structure, image alternatives, and color contrast.
 
 The dependency audit (`npm audit --audit-level=high`) is not part of `npm run check`, so a newly published advisory cannot break unrelated pull requests. It runs weekly and on pull requests that change `package.json` or `package-lock.json` (`.github/workflows/audit.yml`).
 
@@ -38,10 +38,9 @@ Other useful commands:
 | `npm run build` | Run Astro diagnostics and generate the production site in `dist/` |
 | `npm run check:links` | Build the site and check its internal links and assets |
 | `npm run check:external-links` | Build the site and check that external URLs respond (also runs weekly in CI and opens an issue on failures) |
+| `npm run check:structured-data` | Check the structured data in an existing build (run `npm run build` first) |
 | `npm run test:browser` | Build the site and run route, responsive, keyboard, and accessibility browser checks |
 | `npm run preview` | Preview the production build locally |
-
-The browser suite runs in CI as part of `npm run check`. For local browser checks, install Chromium once with `npx playwright install chromium`.
 
 ## Editing content
 
@@ -54,7 +53,9 @@ Add or update records in the matching collection directory:
 | Projects | `src/content/projects/` | `title`, `shortTitle`, `funding`, `duration`, `contact` |
 | Publications | `src/content/publications/` | `title`, `authors`, `venue`, `year` |
 
-The file name (without `.md` or `.mdx`) is the record ID. Page, person and project IDs are used in their URLs; IDs also connect related content. For example, `src/content/persons/jane-doe.md` creates the person ID `jane-doe`. Person images and project logos are stored alongside their collection records; use paths relative to the record file.
+The file name (without `.md` or `.mdx`) is the record ID. Page, person and project IDs are used in their URLs; IDs also connect related content. For example, `src/content/persons/jane-doe.md` creates the person ID `jane-doe`. Person images and project logos are stored alongside their collection records; use paths relative to the record file. Start publication file names with the year (`2026--short-title.md`); the content check fails if it differs from `year`.
+
+Fields that the schema does not define fail the build, so a misspelled optional field is noticed.
 
 Project `contact` and `involved` values, and a publication's optional `project`, must refer to existing record IDs. Publication author values can be person IDs (to link to profiles) or names for co-authors without a profile. Publication `link` is optional.
 
@@ -75,7 +76,7 @@ Resource types are `paper`, `dataset`, `code`, `project`, and `other`. Use verif
 
 All tags in records are available on cards and in topic filters. Spaces and hyphens are treated equivalently, and `explainable-ai` is grouped under `interpretability`. In the topic filter, people are found by their own `keywords` only, not by the topics of their projects and publications.
 
-The homepage publication preview prioritizes exact main-venue names ACL, EMNLP, NAACL, EACL, AACL, and COLING, then the number of people with profiles, then year. LREC, LREC-COLING, workshop, and Findings labels are not treated as flagship venues.
+The homepage preview and, within each year, the publications page order publications by: exact main-venue names (ACL, EMNLP, NAACL, EACL, AACL, and COLING), first authors with a profile, first authors not already listed above, the number of authors with a profile, then year (`src/lib/publications.ts`). LREC, LREC-COLING, workshop, and Findings labels are not treated as flagship venues.
 
 Page records use their path under `src/content/pages/` as their URL. Pages are English; set `lang: "de"` (or another language code) on a page written in a different language, so browsers, screen readers and search engines treat it correctly. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, `navSection: true` on a page with child pages to replace the primary navigation while visiting that section, `navPrimary: false` to hide a page from the site-wide primary navigation, or `draft: true` to hide it from navigation and search, mark it `noindex` and leave it out of the sitemap.
 
