@@ -7,11 +7,12 @@ interface Props {
     limit?: number;
     headingLevel?: 2 | 3;
     compact?: boolean;
+    divided?: boolean; // the prose <hr> look between the items, as borders because a list may only contain <li>
     showKeywords?: boolean;
     showProjects?: boolean;
 }
 
-const { ids, limit, headingLevel = 3, compact = false, showKeywords = false, showProjects = false } = Astro.props;
+const { ids, limit, headingLevel = 3, compact = false, divided = false, showKeywords = false, showProjects = false } = Astro.props;
 
 let persons = await getPersons(ids);
 if (limit) persons = persons.slice(0, limit);
@@ -21,7 +22,7 @@ const projects = showProjects ? await getProjects() : [];
 {persons.length > 0 && (
     <>
         <slot />
-        <ul class:list={["not-prose my-8", compact ? "grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2" : "flex flex-col gap-12"]}>
+        <ul class:list={["not-prose my-8", compact ? "grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2" : ["flex flex-col", divided ? "divide-y divide-(--tw-prose-hr) *:py-12 *:first:pt-0 *:last:pb-0" : "gap-12"]]}>
             {persons.map((person) => (
                 <li>
                     <PersonCard

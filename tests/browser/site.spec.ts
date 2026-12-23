@@ -797,3 +797,29 @@ test("person and project pages have a divider before every category", async ({ p
         }
     }
 });
+
+test("people and project overviews divide their items like the prose divider", async ({ page }) => {
+    await page.goto("/");
+    const divider = await page.locator("main hr:visible").first().evaluate((hr) => {
+        const { borderTopWidth, borderTopColor, marginTop, marginBottom } = getComputedStyle(hr);
+        return [borderTopWidth, borderTopColor, marginTop, marginBottom];
+    });
+    for (const route of ["/people/", "/projects/"]) {
+        await page.goto(route);
+        const items = await page.locator("main article > ul > li").evaluateAll((elements) => elements.map((li) => {
+            const { borderTopWidth, borderBottomWidth, borderBottomColor, paddingTop, paddingBottom } = getComputedStyle(li);
+            return { borderTopWidth, borderBottomWidth, borderBottomColor, paddingTop, paddingBottom };
+        }));
+        expect(items.length).toBeGreaterThan(1);
+        for (const [index, item] of items.entries()) {
+            expect(item.borderTopWidth).toBe("0px");
+            const next = items[index + 1];
+            if (next) {
+                expect([item.borderBottomWidth, item.borderBottomColor, item.paddingBottom, next.paddingTop]).toEqual(divider);
+            } else {
+                expect([item.borderBottomWidth, item.paddingBottom]).toEqual(["0px", "0px"]);
+            }
+        }
+        expect(items[0].paddingTop).toBe("0px");
+    }
+});

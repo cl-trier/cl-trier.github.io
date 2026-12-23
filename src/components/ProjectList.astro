@@ -7,9 +7,10 @@ interface Props {
     limit?: number;
     headingLevel?: 2 | 3;
     compact?: boolean;
+    divided?: boolean; // the prose <hr> look between the items, as borders because a list may only contain <li>
 }
 
-const { person, limit, headingLevel = 3, compact = false } = Astro.props;
+const { person, limit, headingLevel = 3, compact = false, divided = false } = Astro.props;
 
 let projects = await getProjects(person);
 if (limit) projects = projects.slice(0, limit);
@@ -18,7 +19,7 @@ if (limit) projects = projects.slice(0, limit);
 {projects.length > 0 && (
     <>
         <slot />
-        <ul class:list={["not-prose my-8 flex flex-col", compact ? "gap-8" : "gap-12"]}>
+        <ul class:list={["not-prose my-8 flex flex-col", divided ? "divide-y divide-(--tw-prose-hr) *:py-12 *:first:pt-0 *:last:pb-0" : compact ? "gap-8" : "gap-12"]}>
             {projects.map((project) => (
                 <li><ProjectCard project={project} headingLevel={headingLevel} compact={compact} /></li>
             ))}
