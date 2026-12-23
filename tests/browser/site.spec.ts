@@ -228,6 +228,39 @@ test("people overview shows names beside portraits on phones", async ({ page }) 
     }
 });
 
+test("people show links and tags below the name on phones and below the portrait on desktop", async ({ page }) => {
+    for (const route of ["/people/", "/people/simon-muenker/"]) {
+        for (const width of [320, 375, 640, 1280]) {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(route);
+            for (const card of await page.locator("main article[id^='person-']").all()) {
+                const image = (await card.locator("img").boundingBox())!;
+                const header = (await card.locator("header").boundingBox())!;
+                const keywords = (await card.locator("ul[aria-label='Person keywords']").boundingBox())!;
+                const text = (await card.locator(".prose").boundingBox())!;
+                const links = (await card.locator("ul[aria-label='Person links']").boundingBox())!;
+                expect(links.x).toBe(keywords.x);
+                expect(keywords.y).toBeGreaterThanOrEqual(links.y + links.height + 16);
+                const projects = card.locator("ul[aria-label='Person projects']");
+                if (await projects.count()) expect((await projects.boundingBox())!.y).toBeGreaterThanOrEqual(links.y + links.height + 16);
+                if (width < 640) {
+                    expect(keywords.x).toBe(header.x);
+                    expect(links.y).toBeGreaterThanOrEqual(header.y + header.height);
+                    expect(text.x).toBe(image.x);
+                    expect(text.y).toBeGreaterThanOrEqual(keywords.y + keywords.height);
+                } else {
+                    expect(keywords.x).toBe(image.x);
+                    expect(links.y).toBeGreaterThanOrEqual(image.y + image.height);
+                    expect(keywords.x + keywords.width).toBeLessThanOrEqual(image.x + image.width);
+                    expect(text.x).toBe(header.x);
+                    // the text follows the name directly, whatever the height of the portrait
+                    expect(text.y - header.y - header.height).toBeLessThanOrEqual(24);
+                }
+            }
+        }
+    }
+});
+
 test("projects on upright phones are one column with the logo in a box as wide as the logo", async ({ page }) => {
     for (const width of [479, 375, 320]) {
         await page.setViewportSize({ width, height: 900 });

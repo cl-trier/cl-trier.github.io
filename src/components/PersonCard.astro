@@ -20,18 +20,21 @@ const { name, position, image, links } = person.data;
 const { Content } = await render(person);
 const displayedKeywords = canonicalTopics(keywords);
 const profile = headingLevel === 1;
+const showLinks = !compact && links.length > 0;
+const showTags = projects.length > 0 || displayedKeywords.length > 0;
 ---
 
-<!-- the portrait is beside the name at every width; on phones the text of the full cards runs below both -->
+<!-- the portrait is beside the name at every width. Full cards on phones: links and tags below the name, text below the portrait;
+     from sm on: links and tags below the portrait, text beside both -->
 <article id={`person-${person.id}`} class:list={[
     "not-prose grid gap-x-4",
     profile
-        ? "grid-cols-[6rem_minmax(0,1fr)] gap-y-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-8"
+        ? "grid-cols-[6rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-y-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:grid-rows-[auto_auto_1fr] sm:gap-x-8 sm:gap-y-5"
         : compact
         ? "grid-cols-[7rem_minmax(0,1fr)] sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-5 grid-rows-[auto_1fr] gap-y-3"
-        : "grid-cols-[5rem_minmax(0,1fr)] gap-y-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-6",
+        : "grid-cols-[5rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-y-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:grid-rows-[auto_auto_1fr] sm:gap-x-6 sm:gap-y-4",
 ]}>
-    <header class:list={["col-start-2 row-start-1 min-w-0", profile ? "space-y-2" : "space-y-1", { "self-center sm:self-start": !compact }]}>
+    <header class:list={["col-start-2 row-start-1 min-w-0", profile ? "space-y-2" : "space-y-1"]}>
         {profile ? (
             <h1 class="text-3xl font-bold leading-tight sm:text-4xl">
                 <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
@@ -54,45 +57,47 @@ const profile = headingLevel === 1;
             width={(profile ? 160 : 128) * 2}
             height={(profile ? 160 : 128) * 2}
             class:list={[
-                "col-start-1 row-start-1 shrink-0 rounded-full object-cover bg-slate-100",
-                compact ? "row-span-2 size-28 sm:size-32" : profile ? "size-24 self-center sm:row-span-2 sm:size-40 sm:self-start" : "size-20 self-center sm:row-span-2 sm:size-32 sm:self-start",
+                "col-start-1 row-start-1 row-span-2 shrink-0 rounded-full object-cover bg-slate-100",
+                compact ? "size-28 sm:size-32" : profile ? "size-24 sm:size-40" : "size-20 sm:size-32",
             ]}
         />
     )}
-    <div class:list={["row-start-2 flex min-w-0 flex-col gap-4", compact ? "col-start-2" : "col-span-2 sm:col-span-1 sm:col-start-2"]}>
-        {!compact && (
-            <div class="prose prose-sm">
-                <Content />
-            </div>
-        )}
-        {(projects.length > 0 || displayedKeywords.length > 0) && (
-            <div class="flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600">
-                {projects.length > 0 && (
-                    <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person projects">
-                        {projects.map((project) => (
-                            <li><ProjectTag project={project} /></li>
-                        ))}
-                    </ul>
-                )}
-                {displayedKeywords.length > 0 && (
-                    <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person keywords">
-                        {displayedKeywords.map((keyword) => (
-                            <li><TopicTag topic={keyword} /></li>
-                        ))}
-                    </ul>
-                )}
-            </div>
-        )}
-        {!compact && links.length > 0 && (
-            <ul class="flex flex-wrap gap-4 text-sm">
-                {links.map((link) => (
-                    <li>
-                        <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
-                            {link.label}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        )}
-    </div>
+    {(showLinks || showTags) && (
+        <div class:list={["col-start-2 row-start-2 min-w-0", { "sm:col-start-1 sm:row-start-3": !compact }]}>
+            {showLinks && (
+                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Person links">
+                    {links.map((link) => (
+                        <li>
+                            <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {showTags && (
+                <div class:list={["flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600", { "pt-4": showLinks }]}>
+                    {projects.length > 0 && (
+                        <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person projects">
+                            {projects.map((project) => (
+                                <li><ProjectTag project={project} /></li>
+                            ))}
+                        </ul>
+                    )}
+                    {displayedKeywords.length > 0 && (
+                        <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person keywords">
+                            {displayedKeywords.map((keyword) => (
+                                <li><TopicTag topic={keyword} /></li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
+        </div>
+    )}
+    {!compact && (
+        <div class="prose prose-sm col-span-2 row-start-3 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-span-2 sm:row-start-2">
+            <Content />
+        </div>
+    )}
 </article>
