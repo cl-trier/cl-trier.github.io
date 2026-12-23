@@ -9,9 +9,11 @@ const { topic } = Astro.props;
 const label = formatTopic(topic);
 ---
 
-<!-- the background is on the inline label, so that it follows each line of a label that wraps -->
+<!-- the background is on the inline label, so that it follows each line of a label that wraps.
+     Between the lines, the rounded corners would cut into the straight left side: the before strip fills it from the middle of
+     the first line to the middle of the last, so it has no height when the label is on one line -->
 <a
-    class="group block min-h-6 py-0.5 leading-5 outline-none"
+    class="group relative isolate block min-h-6 py-0.5 leading-5 outline-none before:absolute before:inset-y-3 before:left-0 before:-z-10 before:w-3 before:bg-slate-100 hover:before:bg-slate-200"
     href={`?topic=${encodeURIComponent(topic)}`}
     data-search-topic={topic}
 ><span class="rounded-xl box-decoration-clone bg-slate-100 px-2 py-1 group-hover:bg-slate-200 group-hover:text-slate-900 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-slate-700">{label}</span></a>
