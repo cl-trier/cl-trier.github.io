@@ -339,6 +339,25 @@ test("projects on upright phones are one column with the logo in a box as wide a
     }
 });
 
+test("organizer logos in one column on phones have a box as wide as the logo", async ({ page }) => {
+    for (const width of [639, 375, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/konvens-2027/organizers/");
+        for (const name of ["Trier University", "University of Luxembourg"]) {
+            const box = page.locator("[data-organizer-logo]").filter({ has: page.locator(`img[alt="Logo of ${name}"]`) });
+            const image = box.locator("img");
+            await image.scrollIntoViewIfNeeded();
+            await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+            const ratio = await image.evaluate((img: HTMLImageElement) => img.naturalWidth / img.naturalHeight);
+            const logo = (await image.boundingBox())!;
+            const outer = (await box.boundingBox())!;
+            expect(Math.abs(logo.width - logo.height * ratio)).toBeLessThan(2);
+            expect(Math.abs(outer.width - logo.width - 34)).toBeLessThan(1); // padding and border
+            expect(Math.abs(outer.x + outer.width / 2 - width / 2)).toBeLessThan(1); // centered
+        }
+    }
+});
+
 test("projects show the logo centered beside title and topics and the text below over the full width", async ({ page }) => {
     for (const width of [1280, 640, 480]) {
         await page.setViewportSize({ width, height: 900 });

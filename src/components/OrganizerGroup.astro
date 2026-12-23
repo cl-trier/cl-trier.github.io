@@ -28,6 +28,8 @@ interface Props {
 // The default slot is shown as text between the title and the list (e.g. a call to action).
 const { title, members, placeholder, columns = 3 } = Astro.props;
 const large = columns < 3;
+// one logo per row: on phones the box fits the logo instead of filling the column
+const fitted = columns === 1;
 const persons = await getCollection("persons");
 
 const entries = members.map((member) => {
@@ -58,12 +60,19 @@ const initials = (name: string) =>
     <ul class:list={["grid gap-8", columns === 1 ? "grid-cols-1" : "grid-cols-2", large ? "sm:gap-10" : "sm:grid-cols-3"]}>
         {entries.map(({ name, caption, image, logo, href }) => {
             const visual = logo ? (
-                <div class:list={["flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white", large ? "h-32 p-4 sm:h-48 sm:p-8" : "h-32 p-4"]}>
+                <div
+                    data-organizer-logo
+                    class:list={[
+                        "flex items-center justify-center rounded-lg border border-slate-200 bg-white",
+                        fitted ? "w-fit max-w-full p-4 sm:w-full" : "h-32 w-full p-4",
+                        large && "sm:h-48 sm:p-8",
+                    ]}
+                >
                     <Image
                         src={logo}
                         alt={`Logo of ${name}`}
                         width={240 * 2}
-                        class="max-h-full w-auto max-w-full object-contain"
+                        class:list={["w-auto max-w-full object-contain", fitted ? "max-h-24 sm:max-h-full" : "max-h-full"]}
                     />
                 </div>
             ) : image ? (
@@ -89,7 +98,7 @@ const initials = (name: string) =>
                                 target={linkTarget(href)}
                                 tabindex="-1"
                                 aria-hidden="true"
-                                class:list={["transition-opacity hover:opacity-80", logo ? "w-full rounded-lg" : "rounded-full"]}
+                                class:list={["transition-opacity hover:opacity-80", logo ? ["rounded-lg", fitted ? "max-w-full sm:w-full" : "w-full"] : "rounded-full"]}
                             >
                                 {visual}
                             </a>
