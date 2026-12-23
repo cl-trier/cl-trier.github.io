@@ -57,22 +57,23 @@ const displayedTopics = canonicalTopics(topics);
             ))}
         </p>
     </header>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-slate-500">
         {compact && <span>{year}</span>}
-        <span class="italic">{venue}</span>
+        <span class="mr-1 italic">{venue}</span>
+        {(projectEntry || displayedTopics.length > 0) && (
+            /* contents: the tags wrap one by one, so they start on the line of the venue */
+            <div class="contents text-xs text-slate-600">
+                {projectEntry && <ProjectTag project={projectEntry} />}
+                {displayedTopics.length > 0 && (
+                    <ul role="list" class="contents" aria-label="Publication topics">
+                        {displayedTopics.map((topic) => (
+                            <li><TopicTag topic={topic} /></li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        )}
     </div>
-    {(projectEntry || displayedTopics.length > 0) && (
-        <div class="flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600">
-            {projectEntry && <ProjectTag project={projectEntry} />}
-            {displayedTopics.length > 0 && (
-                <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Publication topics">
-                    {displayedTopics.map((topic) => (
-                        <li><TopicTag topic={topic} /></li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    )}
     {resources.length > 0 && (
         <ul class="flex flex-wrap gap-4 text-sm">
             {resources.map((resource) => (
