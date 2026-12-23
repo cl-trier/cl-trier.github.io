@@ -21,28 +21,14 @@ const groups = await Promise.all(
     }))
 );
 
-const [persons, projects, publications] = await Promise.all([
-    getPersons(),
-    getProjects(),
-    getPublications(),
-]);
+const [persons, projects] = await Promise.all([getPersons(), getProjects()]);
 const personIds = new Set(persons.map(({ id }) => id));
 const projectIdsByPerson = new Map(persons.map(({ id }) => [id, new Set<string>()]));
-const topicsByPerson = new Map(persons.map(({ id }) => [id, new Set<string>()]));
 
 for (const project of projects) {
     const involved = new Set([project.data.contact.id, ...project.data.involved.map(({ id }) => id)]);
     for (const id of involved) {
         projectIdsByPerson.get(id)?.add(project.id);
-        project.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
-    }
-}
-for (const person of persons) {
-    person.data.keywords.forEach((topic) => topicsByPerson.get(person.id)?.add(topic));
-}
-for (const publication of publications) {
-    for (const id of publication.data.authors) {
-        publication.data.topics.forEach((topic) => topicsByPerson.get(id)?.add(topic));
     }
 }
 
@@ -53,7 +39,8 @@ const facetsFor = (entry: CollectionEntry<SearchType>) => {
                 year: [],
                 person: [entry.id],
                 project: [...(projectIdsByPerson.get(entry.id) ?? [])],
-                topic: canonicalTopics([...(topicsByPerson.get(entry.id) ?? [])]),
+                // only their own keywords, not the topics of their projects and publications
+                topic: canonicalTopics(entry.data.keywords),
             };
         case "projects":
             return {

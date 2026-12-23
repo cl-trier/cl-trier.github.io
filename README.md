@@ -73,7 +73,7 @@ resources:
 
 Resource types are `paper`, `dataset`, `code`, `project`, and `other`. Use verified public URLs; publication `link` and the publication's `project` reference continue to provide its paper and project-page links.
 
-All tags in records are available on cards and in topic filters. Spaces and hyphens are treated equivalently, and `explainable-ai` is grouped under `interpretability`.
+All tags in records are available on cards and in topic filters. Spaces and hyphens are treated equivalently, and `explainable-ai` is grouped under `interpretability`. In the topic filter, people are found by their own `keywords` only, not by the topics of their projects and publications.
 
 The homepage publication preview prioritizes exact main-venue names ACL, EMNLP, NAACL, EACL, AACL, and COLING, then the number of people with profiles, then year. LREC, LREC-COLING, workshop, and Findings labels are not treated as flagship venues.
 

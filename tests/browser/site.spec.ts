@@ -407,6 +407,28 @@ test("topic links open search with only that topic selected", async ({ page }) =
     await expect(page).toHaveURL(/\?topic=social-simulation$/);
 });
 
+test("topic filter shows only the people with that topic as a keyword", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Search site:/ }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    const topic = dialog.getByLabel("Filter by topic");
+    const people = dialog.locator("[data-search-results] [data-search-item]")
+        .filter({ has: page.locator("ul[aria-label='Person keywords']") })
+        .getByRole("heading");
+
+    // their projects and publications have more topics, e.g. Achim Rettinger's project kuK has multilingual nlp
+    for (const [value, names] of [
+        ["multilingual-nlp", ["Anastasia Zhiling Dong", "Christoph Hau"]],
+        ["narrative-analysis", ["Anastasia Zhiling Dong", "Raghvi Baloni"]],
+        ["social-simulation", ["Achim Rettinger", "Nils Schwager", "Simon Münker"]],
+    ] as const) {
+        await topic.selectOption(value);
+        await expect(people).toHaveCount(names.length);
+        expect((await people.allTextContents()).map((name) => name.trim()).sort()).toEqual([...names]);
+    }
+});
+
 test("topic query opens search with the topic selected", async ({ page }) => {
     await page.goto("/?topic=interpretability");
 
