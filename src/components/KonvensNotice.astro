@@ -1,0 +1,71 @@
+---
+// banner with the next KONVENS date. All notices are in the page and the script shows the first one that is not over,
+// so the banner moves on at the deadline without a new build; without JavaScript the choice made by the build stays
+import { D, DATES, endOfDay, fullDate, timeZoneName } from "@lib/konvens";
+import Banner from "@components/Banner.astro";
+
+const until = (date: string) => `By 23:59 ${timeZoneName(date)} (Europe/Berlin)`;
+
+const notices = [
+    {
+        eyebrow: "KONVENS 2027 · Proposal deadline",
+        title: "Workshop, Tutorial & Shared Task Proposals",
+        end: endOfDay(DATES.proposals),
+        date: fullDate(DATES.proposals),
+        detail: until(DATES.proposals),
+        text: "Submit workshop, tutorial, and GermEval shared-task proposals by email.",
+        link: { label: "Read the call", href: "/konvens-2027/calls/" },
+    },
+    {
+        eyebrow: "KONVENS 2027 · Paper deadline",
+        title: "Conference Paper Submission",
+        end: endOfDay(DATES.paperSubmission),
+        date: fullDate(DATES.paperSubmission),
+        detail: until(DATES.paperSubmission),
+        text: "Submission deadline for papers of the main conference.",
+        link: { label: "See all dates", href: "/konvens-2027/dates/" },
+    },
+    {
+        eyebrow: "KONVENS 2027 · Conference",
+        title: "KONVENS 2027 at Trier University",
+        end: endOfDay(DATES.conference.end),
+        date: D.conferenceLong,
+        detail: "Trier, Germany",
+        text: `Workshops, tutorials, and shared tasks on ${D.workshopsLong}, main conference on ${D.mainLong}.`,
+        link: { label: "See all dates", href: "/konvens-2027/dates/" },
+    },
+];
+
+const now = Date.now();
+const current = notices.findIndex(({ end }) => now < Date.parse(end) + 60_000);
+---
+
+{notices.map(({ eyebrow, title, end, date, detail, text, link }, index) => (
+    <div data-konvens-notice={end} hidden={index !== current}>
+        <Banner eyebrow={eyebrow} title={title} class="mx-auto my-8 max-w-3xl">
+            <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-xl font-bold text-slate-900"><time datetime={end}>{date}</time></p>
+                    <p class="mt-1 text-sm text-slate-600">{detail}</p>
+                    <p class="mt-3 max-w-prose text-sm text-slate-700">{text}</p>
+                </div>
+                <div class="flex shrink-0">
+                    <a
+                        class="inline-flex min-h-11 items-center justify-center rounded-md border-2 border-slate-900 px-4 py-2 font-semibold text-slate-900 underline underline-offset-4 hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                        href={link.href}
+                    >
+                        {link.label}
+                    </a>
+                </div>
+            </div>
+        </Banner>
+        <hr />
+    </div>
+))}
+
+<script>
+    const notices = [...document.querySelectorAll<HTMLElement>("[data-konvens-notice]")];
+    // a deadline at 23:59 includes that minute
+    const current = notices.find(({ dataset }) => Date.now() < Date.parse(dataset.konvensNotice!) + 60_000);
+    for (const notice of notices) notice.hidden = notice !== current;
+</script>

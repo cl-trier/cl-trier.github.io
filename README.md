@@ -79,7 +79,7 @@ The homepage publication preview prioritizes exact main-venue names ACL, EMNLP, 
 
 Page records use their path under `src/content/pages/` as their URL. Pages are English; set `lang: "de"` (or another language code) on a page written in a different language, so browsers, screen readers and search engines treat it correctly. Set `navIndexed: false` to omit a page from navigation (it remains in global search), `navSeparated: true` to place it after the navigation divider, `navSection: true` on a page with child pages to replace the primary navigation while visiting that section, `navPrimary: false` to hide a page from the site-wide primary navigation, or `draft: true` to hide it from navigation and search, mark it `noindex` and leave it out of the sitemap.
 
-The KONVENS 2027 dates are kept in `src/lib/konvens.ts`; the KONVENS pages (as `{D.proposals}` and similar) and the calendar file read them from there. Dates in a page's `metaDescription` are plain text: a test fails when they no longer match.
+The KONVENS 2027 dates are kept in `src/lib/konvens.ts`; the calls and dates pages (as `{D.proposals}` and similar), the banner on the landing page and the calendar file read them from there. The banner switches to the next date in the browser once a deadline has passed. Dates in a page's `metaDescription` are plain text: a test fails when they no longer match.
 
 Global site details and footer links are in `src/content/site/config.json`. Collection schemas and defaults are defined in `src/content.config.ts`; shared routes and content helpers are in `src/lib/content.ts`.
 

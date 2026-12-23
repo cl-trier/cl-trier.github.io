@@ -59,10 +59,11 @@ test.describe("Generated routes", () => {
 });
 
 test("KONVENS landing page shows the proposal deadline below the parrot", async ({ page }) => {
+    await page.clock.setFixedTime("2027-01-24T23:59:30+01:00");
     await page.goto("/konvens-2027/");
 
-    const banner = page.locator("[data-banner]");
-    await expect(banner).toBeVisible();
+    const banner = page.locator("[data-banner]:visible");
+    await expect(banner).toHaveCount(1);
     await expect(banner.getByRole("heading", { name: "Workshop, Tutorial & Shared Task Proposals" })).toBeVisible();
     await expect(banner.locator("time")).toHaveAttribute("datetime", "2027-01-24T23:59:00+01:00");
     await expect(banner.getByRole("link")).toHaveCount(1);
@@ -72,7 +73,7 @@ test("KONVENS landing page shows the proposal deadline below the parrot", async 
     );
 
     const parrotPrecedesBanner = await page.evaluate(() => {
-        const banner = document.querySelector("[data-banner]");
+        const banner = document.querySelector("[data-konvens-notice]:not([hidden]) [data-banner]");
         const parrot = document.querySelector("[data-ascii-parrot]");
         return !!banner && !!parrot && Boolean(parrot.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
@@ -81,6 +82,22 @@ test("KONVENS landing page shows the proposal deadline below the parrot", async 
     await expect(page.getByRole("heading", { name: "Practical information" })).toBeVisible();
     await expect(page.getByText("Exact venue and accessibility", { exact: false })).toBeVisible();
     await expect(page.getByText("Travel and accommodation", { exact: false })).toBeVisible();
+});
+
+test("KONVENS banner moves on to the next date when a deadline has passed", async ({ page }) => {
+    const banner = page.locator("[data-banner]:visible");
+    for (const [now, datetime, href] of [
+        ["2027-01-25T00:00:00+01:00", "2027-04-25T23:59:00+02:00", "/konvens-2027/dates/"],
+        ["2027-04-26T00:00:00+02:00", "2027-09-09T23:59:00+02:00", "/konvens-2027/dates/"],
+    ]) {
+        await page.clock.setFixedTime(now);
+        await page.goto("/konvens-2027/");
+        await expect(banner.locator("time")).toHaveAttribute("datetime", datetime);
+        await expect(banner.getByRole("link")).toHaveAttribute("href", href);
+    }
+    await page.clock.setFixedTime("2027-09-10T00:00:00+02:00");
+    await page.goto("/konvens-2027/");
+    await expect(banner).toHaveCount(0);
 });
 
 test("KONVENS calls page links to the practical-information section", async ({ page }) => {
