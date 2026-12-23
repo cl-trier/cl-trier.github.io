@@ -20,9 +20,11 @@ const { project } = Astro.props;
 >
     <ProjectCard project={project} headingLevel={1} />
     <PersonList ids={project.data.involved.map((person) => person.id)}>
+        <hr />
         <h2>Involved</h2>
     </PersonList>
     <PublicationList project={project.id}>
+        <hr />
         <h2>Publications</h2>
     </PublicationList>
 </Article>

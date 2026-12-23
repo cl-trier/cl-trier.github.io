@@ -21,9 +21,11 @@ const projects = await getProjects(person.id);
 >
     <PersonCard person={person} projects={projects} headingLevel={1} keywords={person.data.keywords} />
     <ProjectList person={person.id}>
+        <hr />
         <h2>Projects</h2>
     </ProjectList>
     <PublicationList author={person.id}>
+        <hr />
         <h2>Publications</h2>
     </PublicationList>
 </Article>

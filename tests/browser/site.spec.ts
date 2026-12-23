@@ -781,3 +781,19 @@ test("search result count scrolls with the results", async ({ page }) => {
     });
     expect(isScrolledOut).toBe(true);
 });
+
+test("person and project pages have a divider before every category", async ({ page }) => {
+    // empty categories are left out together with their divider
+    for (const index of ["/people/", "/projects/"]) {
+        await page.goto(index);
+        const routes = await page.locator(`main a[href^="${index}"]`).evaluateAll((links) =>
+            [...new Set(links.map((link) => link.getAttribute("href")!))].filter((href) => !href.includes("#")));
+        expect(routes.length).toBeGreaterThan(0);
+        for (const route of routes) {
+            await page.goto(route);
+            const headings = await page.locator("main article > h2").count();
+            await expect(page.locator("main article > hr"), route).toHaveCount(headings);
+            await expect(page.locator("main article > hr + h2"), route).toHaveCount(headings);
+        }
+    }
+});
