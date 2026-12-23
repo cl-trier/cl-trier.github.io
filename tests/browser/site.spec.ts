@@ -247,6 +247,29 @@ test("project logos on phones sit in boxes as wide as the logo", async ({ page }
     }
 });
 
+test("projects on desktop show title and topics beside the logo and the text below over the full width", async ({ page }) => {
+    for (const width of [1280, 640]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const route of ["/", "/projects/", "/projects/2023--twon/"]) {
+            await page.goto(route);
+            for (const card of await page.locator("main article[id^='project-']").all()) {
+                const outer = (await card.boundingBox())!;
+                const logo = (await card.locator("[data-project-logo]").boundingBox())!;
+                const header = (await card.locator("header").boundingBox())!;
+                const topics = (await card.locator("ul[aria-label='Project topics']").boundingBox())!;
+                const text = (await card.locator(".prose").boundingBox())!;
+                expect(logo.width).toBe(192);
+                expect(header.x).toBeGreaterThan(logo.x + logo.width);
+                expect(topics.x).toBe(header.x);
+                expect(topics.y).toBeGreaterThanOrEqual(header.y + header.height);
+                expect(text.y).toBeGreaterThanOrEqual(Math.max(logo.y + logo.height, topics.y + topics.height));
+                expect(text.x).toBe(outer.x);
+                expect(text.width).toBe(outer.width);
+            }
+        }
+    }
+});
+
 test("topic tags are lowercase and include all topics with merged labels", async ({ page }) => {
     for (const route of ["/", "/projects/", "/publications/"]) {
         await page.goto(route);
