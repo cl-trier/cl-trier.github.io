@@ -228,41 +228,27 @@ test("people overview shows names beside portraits on phones", async ({ page }) 
     }
 });
 
-test("project logos on phones sit in boxes as wide as the logo", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 900 });
-    for (const route of ["/", "/projects/", "/projects/2023--twon/"]) {
-        await page.goto(route);
-        const boxes = await page.locator("main [data-project-logo]").all();
-        expect(boxes.length).toBeGreaterThan(0);
-        for (const box of boxes) {
-            const image = box.locator("img");
-            await image.scrollIntoViewIfNeeded();
-            await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-            const outer = (await box.boundingBox())!;
-            const inner = (await image.boundingBox())!;
-            const ratio = await image.evaluate((img: HTMLImageElement) => img.naturalWidth / img.naturalHeight);
-            expect(Math.abs(inner.width - inner.height * ratio)).toBeLessThan(2);
-            expect(Math.abs(outer.width - inner.width - 34)).toBeLessThan(1); // padding and border
-        }
-    }
-});
-
-test("projects on desktop show title and topics beside the logo and the text below over the full width", async ({ page }) => {
-    for (const width of [1280, 640]) {
+test("projects show the logo centered beside title and topics and the text below over the full width", async ({ page }) => {
+    for (const width of [1280, 640, 375, 320]) {
         await page.setViewportSize({ width, height: 900 });
         for (const route of ["/", "/projects/", "/projects/2023--twon/"]) {
             await page.goto(route);
-            for (const card of await page.locator("main article[id^='project-']").all()) {
+            const cards = await page.locator("main article[id^='project-']").all();
+            expect(cards.length).toBeGreaterThan(0);
+            for (const card of cards) {
                 const outer = (await card.boundingBox())!;
-                const logo = (await card.locator("[data-project-logo]").boundingBox())!;
+                const logo = (await card.locator("img").boundingBox())!;
                 const header = (await card.locator("header").boundingBox())!;
                 const topics = (await card.locator("ul[aria-label='Project topics']").boundingBox())!;
                 const text = (await card.locator(".prose").boundingBox())!;
-                expect(logo.width).toBe(192);
+                if (width >= 640) expect(logo.width).toBe(192);
+                else expect(Math.abs(logo.width - outer.width * 0.3)).toBeLessThan(1);
                 expect(header.x).toBeGreaterThan(logo.x + logo.width);
                 expect(topics.x).toBe(header.x);
                 expect(topics.y).toBeGreaterThanOrEqual(header.y + header.height);
-                expect(text.y).toBeGreaterThanOrEqual(Math.max(logo.y + logo.height, topics.y + topics.height));
+                const middle = (Math.min(logo.y, header.y) + Math.max(logo.y + logo.height, topics.y + topics.height)) / 2;
+                expect(Math.abs(logo.y + logo.height / 2 - middle)).toBeLessThan(2);
+                expect(text.y).toBeGreaterThanOrEqual(topics.y + topics.height);
                 expect(text.x).toBe(outer.x);
                 expect(text.width).toBe(outer.width);
             }
