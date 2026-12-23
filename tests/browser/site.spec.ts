@@ -228,8 +228,33 @@ test("people overview shows names beside portraits on phones", async ({ page }) 
     }
 });
 
+test("projects on upright phones are one column with the logo in a box as wide as the logo", async ({ page }) => {
+    for (const width of [479, 375, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const route of ["/", "/projects/", "/projects/2023--twon/"]) {
+            await page.goto(route);
+            const cards = await page.locator("main article[id^='project-']").all();
+            expect(cards.length).toBeGreaterThan(0);
+            for (const card of cards) {
+                const image = card.locator("img");
+                await image.scrollIntoViewIfNeeded();
+                await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+                const ratio = await image.evaluate((img: HTMLImageElement) => img.naturalWidth / img.naturalHeight);
+                const outer = (await card.boundingBox())!;
+                const box = (await card.locator("[data-project-logo]").boundingBox())!;
+                const logo = (await image.boundingBox())!;
+                const header = (await card.locator("header").boundingBox())!;
+                expect(Math.abs(logo.width - logo.height * ratio)).toBeLessThan(2);
+                expect(Math.abs(box.width - logo.width - 34)).toBeLessThan(1); // padding and border
+                expect(header.x).toBe(outer.x);
+                expect(header.y).toBeGreaterThanOrEqual(box.y + box.height);
+            }
+        }
+    }
+});
+
 test("projects show the logo centered beside title and topics and the text below over the full width", async ({ page }) => {
-    for (const width of [1280, 640, 375, 320]) {
+    for (const width of [1280, 640, 480]) {
         await page.setViewportSize({ width, height: 900 });
         for (const route of ["/", "/projects/", "/projects/2023--twon/"]) {
             await page.goto(route);

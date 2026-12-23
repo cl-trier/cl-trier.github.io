@@ -23,18 +23,27 @@ const formatMonth = (date: Date) =>
 const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(duration.end) : "ongoing"}`;
 ---
 
-<!-- the logo is centered beside title, details and topics, the text runs below over the full width -->
+<!-- upright phones: one column, the logo in a bordered box as wide as the logo;
+     from 30rem on: the logo centered beside title, details and topics, the text below over the full width -->
 <article id={`project-${project.id}`} class:list={[
     "not-prose grid gap-y-4 sm:gap-y-5",
-    logo && "grid-cols-[30%_minmax(0,1fr)] gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8",
+    logo && "min-[30rem]:grid-cols-[30%_minmax(0,1fr)] min-[30rem]:gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8",
 ]}>
     {logo && (
-        <Image
-            src={logo}
-            alt={`${title} logo`}
-            width={192 * 2}
-            class="h-auto w-full self-center"
-        />
+        <div
+            data-project-logo
+            class:list={[
+                "flex w-fit max-w-full rounded-lg border border-slate-200 bg-white p-4 min-[30rem]:h-auto min-[30rem]:w-full min-[30rem]:self-center min-[30rem]:rounded-none min-[30rem]:border-0 min-[30rem]:p-0",
+                compact ? "h-20" : "h-24",
+            ]}
+        >
+            <Image
+                src={logo}
+                alt={`${title} logo`}
+                width={240 * 2}
+                class="h-full w-auto max-w-full object-contain min-[30rem]:h-auto min-[30rem]:w-full"
+            />
+        </div>
     )}
     <div class="flex min-w-0 flex-col gap-3">
         <header class="space-y-1">
@@ -72,11 +81,11 @@ const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(
             </ul>
         )}
     </div>
-    <div class:list={["prose prose-sm max-w-none", logo && "col-span-2", { "line-clamp-3": compact }]}>
+    <div class:list={["prose prose-sm max-w-none", logo && "min-[30rem]:col-span-2", { "line-clamp-3": compact }]}>
         <Content />
     </div>
     {resources.length > 0 && (
-        <ul class:list={["flex flex-wrap gap-4 text-sm", logo && "col-span-2"]}>
+        <ul class:list={["flex flex-wrap gap-4 text-sm", logo && "min-[30rem]:col-span-2"]}>
             {resources.map((resource) => (
                 <li>
                     <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={resource.url}>
