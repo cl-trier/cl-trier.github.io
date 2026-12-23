@@ -302,6 +302,18 @@ test("people show links and tags below the name on phones and below the portrait
     }
 });
 
+test("project pages have the full project name as their only title", async ({ page }) => {
+    for (const [id, title] of [
+        ["2023--twon", "TWin of Online Social Networks"],
+        ["2026--emosci", "Exploring the Interplay between Emotions and Distortion in Informal Science Discourse"],
+        ["2026--kuki", "AI Assistance for a Disinformation-Resilient Multilingual Society"],
+    ]) {
+        await page.goto(`/projects/${id}/`);
+        await expect(page.locator("main h1")).toHaveText([title]);
+        await expect(page.locator(`#project-${id}`).getByRole("heading")).toHaveCount(1);
+    }
+});
+
 test("projects on upright phones are one column with the logo in a box as wide as the logo", async ({ page }) => {
     for (const width of [479, 375, 320]) {
         await page.setViewportSize({ width, height: 900 });

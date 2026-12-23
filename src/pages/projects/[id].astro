@@ -18,8 +18,7 @@ const { project } = Astro.props;
     title={`${project.data.shortTitle} | Projects | ${CONFIG.name}`}
     description={`${project.data.shortTitle}: ${project.data.title}. Funded by ${project.data.funding}.`}
 >
-    <h1>{project.data.shortTitle}</h1>
-    <ProjectCard project={project} headingLevel={2} />
+    <ProjectCard project={project} headingLevel={1} />
     <PersonList ids={project.data.involved.map((person) => person.id)}>
         <h2>Involved</h2>
     </PersonList>
