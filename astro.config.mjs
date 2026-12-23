@@ -8,6 +8,7 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 
 import { draftPaths } from './src/lib/drafts';
+import { externalLinks } from './src/lib/external-links';
 import { quickNavDividers } from './src/lib/quick-nav';
 
 const drafts = draftPaths('./src/content/pages');
@@ -19,7 +20,7 @@ export default defineConfig({
 
   markdown: {
     // also applies to .mdx (the mdx integration extends the markdown config)
-    processor: satteri({ hastPlugins: [quickNavDividers()] }),
+    processor: satteri({ hastPlugins: [quickNavDividers(), externalLinks()] }),
   },
 
   vite: {

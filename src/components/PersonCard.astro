@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { Image } from "astro:assets";
 import { personHref } from "@lib/content";
+import { linkTarget } from "@lib/external-links";
 import { canonicalTopics } from "@lib/search";
 import ProjectTag from "@components/ProjectTag.astro";
 import TopicTag from "@components/TopicTag.astro";
@@ -79,7 +80,7 @@ const portraitLink = ownPage ? {} : { href, tabindex: "-1", "aria-hidden": "true
                 <ul class="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600" aria-label="Person links">
                     {links.map((link) => (
                         <li>
-                            <a class="flex min-h-6 items-center rounded-full border border-slate-300 px-2 leading-tight hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" href={link.url}>
+                            <a class="flex min-h-6 items-center rounded-full border border-slate-300 px-2 leading-tight hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" href={link.url} target={linkTarget(link.url)}>
                                 {link.label}
                             </a>
                         </li>

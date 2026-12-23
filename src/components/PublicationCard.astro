@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection, getEntry, render } from "astro:content";
 import { personHref, prettifyName } from "@lib/content";
+import { linkTarget } from "@lib/external-links";
 import { canonicalTopics } from "@lib/search";
 import ProjectTag from "@components/ProjectTag.astro";
 import TopicTag from "@components/TopicTag.astro";
@@ -32,13 +33,13 @@ const displayedTopics = canonicalTopics(topics);
         {headingLevel === 3 ? (
             <h3 class="font-semibold leading-snug text-slate-900">
                 {link
-                    ? <a class="hover:underline decoration-slate-400 underline-offset-4" href={link}>{title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span></a>
+                    ? <a class="hover:underline decoration-slate-400 underline-offset-4" href={link} target={linkTarget(link)}>{title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span></a>
                     : title}
             </h3>
         ) : (
             <h4 class="font-semibold leading-snug text-slate-900">
                 {link
-                    ? <a class="hover:underline decoration-slate-400 underline-offset-4" href={link}>{title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span></a>
+                    ? <a class="hover:underline decoration-slate-400 underline-offset-4" href={link} target={linkTarget(link)}>{title}<span class="ml-1 text-slate-400" aria-hidden="true">↗</span></a>
                     : title}
             </h4>
         )}
@@ -78,7 +79,7 @@ const displayedTopics = canonicalTopics(topics);
         <ul class="flex flex-wrap gap-4 text-sm">
             {resources.map((resource) => (
                 <li>
-                    <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={resource.url}>
+                    <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={resource.url} target={linkTarget(resource.url)}>
                         <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{resource.type}</span>
                         {resource.label}
                     </a>

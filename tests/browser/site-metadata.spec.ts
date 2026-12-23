@@ -53,6 +53,19 @@ test("pages declare their language, and the legal pages are German", () => {
     }
 });
 
+test("links to other sites open in a new tab, all others do not", () => {
+    let external = 0;
+    for (const file of htmlFiles(dist)) {
+        for (const [tag] of readFileSync(file, "utf8").matchAll(/<a\s[^>]*>/g)) {
+            const href = tag.match(/\shref="([^"]*)"/)?.[1] ?? "";
+            const outgoing = /^https?:/.test(href) && !href.startsWith(SITE);
+            if (outgoing) external++;
+            expect(/\starget="_blank"/.test(tag), `${path.relative(dist, file)}: ${tag}`).toBe(outgoing);
+        }
+    }
+    expect(external).toBeGreaterThan(0);
+});
+
 test("titles and descriptions are unique and of a sensible length", () => {
     const seen = new Map<string, string>();
     for (const file of htmlFiles(dist)) {

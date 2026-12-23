@@ -1,4 +1,6 @@
 ---
+import { linkTarget } from "@lib/external-links";
+
 // grid of the editions of a conference series, one tile per edition: year, city, ordinal and links
 // (website, proceedings); usage in an .mdx page: <EditionGrid editions={[...]} />
 
@@ -48,6 +50,7 @@ const { title, editions } = Astro.props;
                                 <a
                                     class:list={["inline-block py-1 underline underline-offset-2", current ? "text-slate-200 hover:text-white" : "text-slate-500 hover:text-slate-900"]}
                                     href={url}
+                                    target={linkTarget(url)}
                                 >
                                     {label}
                                 </a>

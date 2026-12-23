@@ -81,6 +81,8 @@ Page records use their path under `src/content/pages/` as their URL. Pages are E
 
 The KONVENS 2027 dates are kept in `src/lib/konvens.ts`; the calls and dates pages (as `{D.proposals}` and similar), the banner on the landing page and the calendar file read them from there. The banner switches to the next date in the browser once a deadline has passed. Dates in a page's `metaDescription` are plain text: a test fails when they no longer match.
 
+Outgoing links in Markdown and MDX text, and the external URLs of records and components, open in a new tab (`src/lib/external-links.ts`). To keep a link in the same tab, write it as a tag in an `.mdx` file: `<a href="https://example.org" target="_self">`.
+
 Global site details and footer links are in `src/content/site/config.json`. Collection schemas and defaults are defined in `src/content.config.ts`; shared routes and content helpers are in `src/lib/content.ts`.
 
 The homepage and index routes are composed from Astro components in `src/components/`. The people, projects and publication feeds are generated at `/rss/people.xml`, `/rss/projects.xml` and `/rss/publications.xml`.
