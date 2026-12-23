@@ -14,7 +14,9 @@ export default defineConfig({
         trace: "on-first-retry",
     },
     webServer: {
-        command: "npm run preview -- --host 127.0.0.1 --port 4321 --strictPort",
+        // --ignore-lock keeps the server in the foreground: under a coding agent astro would send it to the background,
+        // which playwright takes for a crash
+        command: "npm run preview -- --host 127.0.0.1 --port 4321 --strictPort --ignore-lock",
         url: "http://127.0.0.1:4321/",
         reuseExistingServer: !process.env.CI,
         timeout: 30_000,
