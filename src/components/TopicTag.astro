@@ -9,8 +9,9 @@ const { topic } = Astro.props;
 const label = formatTopic(topic);
 ---
 
+<!-- the background is on the inline label, so that it follows each line of a label that wraps -->
 <a
-    class="inline-flex min-h-6 items-center rounded-full bg-slate-100 px-2 py-1 leading-tight hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+    class="group block min-h-6 py-0.5 leading-5 outline-none"
     href={`?topic=${encodeURIComponent(topic)}`}
     data-search-topic={topic}
->{label}</a>
+><span class="rounded-xl box-decoration-clone bg-slate-100 px-2 py-1 group-hover:bg-slate-200 group-hover:text-slate-900 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-slate-700">{label}</span></a>
