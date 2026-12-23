@@ -5,10 +5,10 @@ image: "portraits/christoph-hau.jpg"
 links:
   - label: "E-Mail"
     url: "mailto:hau@uni-trier.de"
-  - label: "Google Scholar"
-    url: "https://scholar.google.de/citations?user=-l9oQxAAAAAJ"
   - label: "ORCID"
     url: "https://orcid.org/0009-0003-9300-7075"
+  - label: "Google Scholar"
+    url: "https://scholar.google.de/citations?user=-l9oQxAAAAAJ"
 keywords:
   - multilingual-nlp
   - disinformation

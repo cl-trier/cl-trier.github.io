@@ -5,10 +5,10 @@ image: "portraits/nils-schwager.jpg"
 links:
   - label: "E-Mail"
     url: "mailto:schwager@uni-trier.de"
-  - label: "Homepage"
-    url: "https://nsschw.github.io/"
   - label: "GitHub"
     url: "https://github.com/nsschw"
+  - label: "Homepage"
+    url: "https://nsschw.github.io/"
   - label: "Google Scholar"
     url: https://scholar.google.com/citations?user=Hch2wCsAAAAJ&hl=de
 keywords:

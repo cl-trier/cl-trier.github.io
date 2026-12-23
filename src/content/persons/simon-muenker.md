@@ -5,10 +5,10 @@ image: "portraits/simon-muenker.jpg"
 links:
   - label: "E-Mail"
     url: "mailto:simon.muenker@googlemail.com"
-  - label: "Homepage"
-    url: "https://simon-muenker.github.io/"
   - label: "GitHub"
     url: "https://github.com/simon-muenker"
+  - label: "Homepage"
+    url: "https://simon-muenker.github.io/"
   - label: "Google Scholar"
     url: "https://scholar.google.com/citations?user=Y3illxAAAAAJ"
 keywords:

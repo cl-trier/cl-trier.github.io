@@ -5,12 +5,12 @@ image: "portraits/kai-kugler.jpg"
 links:
   - label: "E-Mail"
     url: "mailto:kuglerk@uni-trier.de"
+  - label: "ORCID"
+    url: "https://orcid.org/0000-0003-4487-8360"
   - label: "Homepage"
     url: "https://kaikugler.github.io/"
   - label: "Google Scholar"
     url: "https://scholar.google.com/citations?user=_Aw8tKoAAAAJ"
-  - label: "ORCID"
-    url: "https://orcid.org/0000-0003-4487-8360"
 keywords:
   - synthetic-text
   - quantitative-linguistics
