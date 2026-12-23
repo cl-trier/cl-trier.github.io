@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("person profiles lead with identity on mobile and become a desktop profile layout", async ({ page }) => {
+test("person profiles show the name beside the portrait on mobile and desktop", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 844 });
     await page.goto("/people/simon-muenker/");
 
@@ -19,7 +19,14 @@ test("person profiles lead with identity on mobile and become a desktop profile 
     ]);
 
     expect(identityPrecedesPortrait).toBe(true);
-    expect(mobileLayout[0]!.y).toBeLessThan(mobileLayout[1]!.y);
+    expect(mobileLayout[0]!.x).toBeGreaterThanOrEqual(mobileLayout[1]!.x + mobileLayout[1]!.width);
+    expect(mobileLayout[0]!.y).toBeLessThan(mobileLayout[1]!.y + mobileLayout[1]!.height);
+    // the text runs below both, over the full width
+    const text = await profile.locator(".prose").boundingBox();
+    expect(text!.x).toBe(mobileLayout[1]!.x);
+    expect(text!.y).toBeGreaterThanOrEqual(mobileLayout[1]!.y + mobileLayout[1]!.height);
+    await expect(profile.getByRole("list", { name: "Person projects" })).toContainText("TWON");
+    await expect(profile.getByRole("list", { name: "Person keywords" })).toContainText("psychometrics");
     expect(mobileLayout[2]).toBeGreaterThanOrEqual(30);
     expect(mobileLayout[2]).toBeLessThanOrEqual(36);
 

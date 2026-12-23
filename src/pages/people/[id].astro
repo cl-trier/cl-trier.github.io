@@ -1,24 +1,25 @@
 ---
-import { getCollection } from "astro:content";
 import CONFIG from "@content/site/config.json";
+import { getPersons, getProjects } from "@lib/content";
 import Article from "@layouts/Article.astro";
 import PersonCard from "@components/PersonCard.astro";
 import ProjectList from "@components/ProjectList.astro";
 import PublicationList from "@components/PublicationList.astro";
 
 export async function getStaticPaths() {
-    const persons = await getCollection("persons");
+    const persons = await getPersons();
     return persons.map((person) => ({ params: { id: person.id }, props: { person } }));
 }
 
 const { person } = Astro.props;
+const projects = await getProjects(person.id);
 ---
 
 <Article
     title={`${person.data.name} | People | ${CONFIG.name}`}
     description={`${person.data.name}, ${person.data.position} at ${CONFIG.name}: profile, projects, and publications.`}
 >
-    <PersonCard person={person} headingLevel={1} />
+    <PersonCard person={person} projects={projects} headingLevel={1} keywords={person.data.keywords} />
     <ProjectList person={person.id}>
         <h2>Projects</h2>
     </ProjectList>

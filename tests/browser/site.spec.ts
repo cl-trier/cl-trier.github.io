@@ -212,6 +212,22 @@ test("homepage people show text beside portraits on desktop and mobile", async (
     }
 });
 
+test("people overview shows names beside portraits on phones", async ({ page }) => {
+    for (const width of [375, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/people/");
+        for (const card of await page.locator("main article[id^='person-']").all()) {
+            const image = (await card.locator("img").boundingBox())!;
+            const header = (await card.locator("header").boundingBox())!;
+            const text = (await card.locator(".prose").boundingBox())!;
+            expect(header.x).toBeGreaterThanOrEqual(image.x + image.width);
+            expect(header.y).toBeLessThan(image.y + image.height);
+            expect(text.x).toBe(image.x);
+            expect(text.y).toBeGreaterThanOrEqual(image.y + image.height);
+        }
+    }
+});
+
 test("topic tags are lowercase and include all topics with merged labels", async ({ page }) => {
     for (const route of ["/", "/projects/", "/publications/"]) {
         await page.goto(route);

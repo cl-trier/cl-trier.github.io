@@ -2,8 +2,9 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { Image } from "astro:assets";
-import { personHref, projectHref } from "@lib/content";
+import { personHref } from "@lib/content";
 import { canonicalTopics } from "@lib/search";
+import ProjectTag from "@components/ProjectTag.astro";
 import TopicTag from "@components/TopicTag.astro";
 
 interface Props {
@@ -21,116 +22,77 @@ const displayedKeywords = canonicalTopics(keywords);
 const profile = headingLevel === 1;
 ---
 
+<!-- the portrait is beside the name at every width; on phones the text of the full cards runs below both -->
 <article id={`person-${person.id}`} class:list={[
-    "not-prose",
+    "not-prose grid gap-x-4",
     profile
-        ? "grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr]"
+        ? "grid-cols-[6rem_minmax(0,1fr)] gap-y-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-8"
         : compact
-        ? "grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-3"
-        : "flex flex-col gap-5 sm:flex-row sm:gap-6",
+        ? "grid-cols-[5rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-y-3"
+        : "grid-cols-[5rem_minmax(0,1fr)] gap-y-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-6",
 ]}>
-    {profile && (
-        <header class="space-y-2 sm:col-start-2 sm:row-start-1">
+    <header class:list={["col-start-2 row-start-1 min-w-0", profile ? "space-y-2" : "space-y-1", { "self-center sm:self-start": !compact }]}>
+        {profile ? (
             <h1 class="text-3xl font-bold leading-tight sm:text-4xl">
                 <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
             </h1>
-            <p class="text-base text-slate-600">{position}</p>
-        </header>
-    )}
+        ) : headingLevel === 2 ? (
+            <h2 class="text-lg font-bold">
+                <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+            </h2>
+        ) : (
+            <h3 class="text-lg font-bold">
+                <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+            </h3>
+        )}
+        <p class={profile ? "text-base text-slate-600" : "text-sm text-slate-500"}>{position}</p>
+    </header>
     {image && (
         <Image
             src={image}
             alt={`Portrait of ${name}`}
-            width={128 * 2}
-            height={128 * 2}
+            width={(profile ? 160 : 128) * 2}
+            height={(profile ? 160 : 128) * 2}
             class:list={[
-                "shrink-0 rounded-full object-cover bg-slate-100",
-                compact ? "size-20" : profile ? "size-40 sm:col-start-1 sm:row-span-2 sm:row-start-1" : "size-32",
+                "col-start-1 row-start-1 shrink-0 rounded-full object-cover bg-slate-100",
+                compact ? "row-span-2 size-20" : profile ? "size-24 self-center sm:row-span-2 sm:size-40 sm:self-start" : "size-20 self-center sm:row-span-2 sm:size-32 sm:self-start",
             ]}
         />
     )}
-    {profile ? (
-        <div class="flex min-w-0 flex-col gap-4 sm:col-start-2 sm:row-start-2">
+    <div class:list={["row-start-2 flex min-w-0 flex-col gap-4", compact ? "col-start-2" : "col-span-2 sm:col-span-1 sm:col-start-2"]}>
+        {!compact && (
             <div class="prose prose-sm">
                 <Content />
             </div>
-            {projects.length > 0 && (
-                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-                    <span class="font-semibold">Projects</span>
-                    <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
+        )}
+        {(projects.length > 0 || displayedKeywords.length > 0) && (
+            <div class="flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600">
+                {projects.length > 0 && (
+                    <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person projects">
                         {projects.map((project) => (
-                            <li>
-                                <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
-                                    {project.data.shortTitle}
-                                </a>
-                            </li>
+                            <li><ProjectTag project={project} /></li>
                         ))}
                     </ul>
-                </div>
-            )}
-            {links.length > 0 && (
-                <ul class="flex flex-wrap gap-4 text-sm">
-                    {links.map((link) => (
-                        <li>
-                            <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
-                                {link.label}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    ) : (
-        <div class:list={["flex min-w-0 flex-col", compact ? "gap-3" : "gap-4"]}>
-            <header class="space-y-1">
-                {headingLevel === 2 ? (
-                <h2 class="text-lg font-bold">
-                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
-                </h2>
-                ) : (
-                <h3 class="text-lg font-bold">
-                    <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
-                </h3>
                 )}
-                <p class="text-sm text-slate-500">{position}</p>
-            </header>
-            {!compact && (
-                <div class="prose prose-sm">
-                    <Content />
-                </div>
-            )}
-            {projects.length > 0 && (
-                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-                    <span class="font-semibold">Projects</span>
-                    <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
-                        {projects.map((project) => (
-                            <li>
-                                <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
-                                    {project.data.shortTitle}
-                                </a>
-                            </li>
+                {displayedKeywords.length > 0 && (
+                    <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person keywords">
+                        {displayedKeywords.map((keyword) => (
+                            <li><TopicTag topic={keyword} /></li>
                         ))}
                     </ul>
-                </div>
-            )}
-            {displayedKeywords.length > 0 && (
-                <ul class="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate-600" aria-label="Person keywords">
-                    {displayedKeywords.map((keyword) => (
-                        <li><TopicTag topic={keyword} /></li>
-                    ))}
-                </ul>
-            )}
-            {!compact && links.length > 0 && (
-                <ul class="flex flex-wrap gap-4 text-sm">
-                    {links.map((link) => (
-                        <li>
-                            <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
-                                {link.label}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    )}
+                )}
+            </div>
+        )}
+        {!compact && links.length > 0 && (
+            <ul class="flex flex-wrap gap-4 text-sm">
+                {links.map((link) => (
+                    <li>
+                        <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                            {link.label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        )}
+    </div>
 </article>
