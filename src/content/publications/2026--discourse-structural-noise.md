@@ -3,7 +3,7 @@ title: "Discourse-Structural Noise in LLM-Generated Explanations"
 authors:
   - raghvi-baloni
   - achim-rettinger
-venue: "WNUT @ EMNLP"
+venue: "W-NUT @ EMNLP"
 year: 2026
 link: "https://aclanthology.org/2026.wnut-1.5/"
 topics:
