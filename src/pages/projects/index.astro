@@ -1,10 +1,19 @@
 ---
 import CONFIG from "@content/site/config.json";
 import Article from "@layouts/Article.astro";
+import { getProjects } from "@lib/content";
+import ItemNav from "@components/ItemNav.astro";
 import ProjectList from "@components/ProjectList.astro";
+
+const projects = await getProjects();
 ---
 
 <Article title={`Projects | ${CONFIG.name}`} description={`Research projects of ${CONFIG.name} at ${CONFIG.parentOrganization.name}.`}>
     <h1>Projects</h1>
+    <ItemNav
+        label="Projects on this page"
+        items={projects.map((project) => ({ href: `#project-${project.id}`, label: project.data.shortTitle }))}
+    />
+    <hr />
     <ProjectList headingLevel={2} divided />
 </Article>

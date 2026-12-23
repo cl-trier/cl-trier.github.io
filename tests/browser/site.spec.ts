@@ -823,3 +823,15 @@ test("people and project overviews divide their items like the prose divider", a
         expect(items[0].paddingTop).toBe("0px");
     }
 });
+
+test("people and project overviews link every item in pills above the divider", async ({ page }) => {
+    for (const route of ["/people/", "/projects/"]) {
+        await page.goto(route);
+        await expect(page.locator("main article > h1 + nav[data-item-nav] + hr + ul"), route).toHaveCount(1);
+        const cards = await page.locator("main article > ul > li > article").evaluateAll((elements) => elements.map(({ id }) => `#${id}`));
+        const pills = page.locator("[data-item-nav] a");
+        expect(await pills.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(cards);
+        await pills.last().click();
+        await expect(page.locator(cards.at(-1)!)).toBeInViewport();
+    }
+});

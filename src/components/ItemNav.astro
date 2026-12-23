@@ -1,0 +1,21 @@
+---
+// quick navigation of an overview page: one large pill per item, linking to its card further down the page
+interface Props {
+    label: string; // accessible name of the navigation
+    items: { href: string; label: string }[];
+}
+
+const { label, items } = Astro.props;
+---
+
+{items.length > 0 && (
+    <nav data-item-nav data-search-ignore aria-label={label} class="not-prose my-8">
+        <ul class="flex flex-wrap gap-2 sm:gap-3">
+            {items.map((item) => (
+                <li>
+                    <a class="flex min-h-11 items-center rounded-full border border-slate-300 px-4 py-2 text-base leading-tight font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" href={item.href}>{item.label}</a>
+                </li>
+            ))}
+        </ul>
+    </nav>
+)}
