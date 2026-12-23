@@ -218,6 +218,7 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 titles: SearchText[];
             }[] | undefined;
             let opener: Element | null = null;
+            let scrollBefore: number | undefined; // scroll position of the page to return to on close
             let indexPromise: Promise<void> | undefined;
 
             const loadIndex = () => {
@@ -330,6 +331,9 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 document.dispatchEvent(new Event("site-search-open"));
                 if (!dialog.open) {
                     opener = document.activeElement;
+                    // the dialog joins the navbar, which is only in view at the top of the page
+                    scrollBefore = window.scrollY;
+                    window.scrollTo({ top: 0, behavior: "instant" });
                     dialog.showModal();
                 }
                 positionBackdrop();
@@ -365,8 +369,10 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 if (document.querySelector<HTMLElement>("#mobile-menu")?.hidden !== false) {
                     backdrop.hidden = true;
                 }
-                if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) opener.focus();
+                if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
                 opener = null;
+                if (scrollBefore !== undefined) window.scrollTo({ top: scrollBefore, behavior: "instant" });
+                scrollBefore = undefined;
             });
             input.addEventListener("input", update);
             filters.forEach((filter) => filter.addEventListener("change", update));
@@ -445,11 +451,12 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
 
             // close when following a result, also for links within the current page
             results.addEventListener("click", (event) => {
-                if (
-                    event.target instanceof Element &&
-                    event.target.closest("a[href]") &&
-                    !event.target.closest("[data-search-topic]")
-                ) dialog.close();
+                if (!(event.target instanceof Element) || event.target.closest("[data-search-topic]")) return;
+                const link = event.target.closest<HTMLAnchorElement>("a[href]");
+                if (!link) return;
+                // a link within the page sets the scroll position itself
+                if (link.pathname === window.location.pathname) scrollBefore = undefined;
+                dialog.close();
             });
 
             update(); // the browser may restore a previous query

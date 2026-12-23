@@ -119,6 +119,29 @@ test("filters are hidden on phones, where a filter set by the URL still applies 
     await expect(filters).toBeVisible();
 });
 
+test("a topic tag further down opens search at the top of the page, closing returns to the tag", async ({ page }) => {
+    for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto("/publications/");
+        const tag = page.locator("main a[data-search-topic]:visible").last();
+        await tag.scrollIntoViewIfNeeded();
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+        // the page scrolls smoothly, wait until it has settled
+        await tag.click({ trial: true });
+        const before = await page.evaluate(() => window.scrollY);
+
+        await tag.click();
+        const dialog = page.getByRole("dialog", { name: "Search" });
+        await expect(dialog).toBeVisible();
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeInViewport();
+
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+    }
+});
+
 test("cloned results retain logical headings and accessible highlights", async ({ page }) => {
     await page.goto("/?q=empirical");
     const results = page.locator("[data-search-results]");
