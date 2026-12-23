@@ -204,6 +204,30 @@ test("people overview shows each person's projects and keywords", async ({ page 
     await expect(page.locator("#person-christoph-hau ul[aria-label='Person projects']")).toContainText("kuKI");
 });
 
+test("portraits and logos link to the page of their person or project, except on that page", async ({ page }) => {
+    for (const route of ["/", "/people/", "/projects/"]) {
+        await page.goto(route);
+        const cards = page.locator("main article:is([id^='person-'], [id^='project-']):has(img)");
+        expect(await cards.count()).toBeGreaterThan(0);
+        for (const card of await cards.all()) {
+            const target = await card.getByRole("heading").getByRole("link").getAttribute("href");
+            await expect(card.locator("a:has(img)")).toHaveAttribute("href", target!);
+        }
+    }
+
+    await page.goto("/");
+    await page.locator("#project-2023--twon img").click();
+    await expect(page).toHaveURL(/\/projects\/2023--twon\/$/);
+    await expect(page.locator("#project-2023--twon img")).toBeVisible();
+    await expect(page.locator("#project-2023--twon a:has(img)")).toHaveCount(0);
+
+    await page.goto("/people/");
+    await page.locator("#person-simon-muenker img").click();
+    await expect(page).toHaveURL(/\/people\/simon-muenker\/$/);
+    await expect(page.locator("#person-simon-muenker img")).toBeVisible();
+    await expect(page.locator("#person-simon-muenker a:has(img)")).toHaveCount(0);
+});
+
 test("homepage people show text beside portraits on desktop and mobile", async ({ page }) => {
     for (const width of [1280, 375, 320]) {
         await page.setViewportSize({ width, height: 900 });

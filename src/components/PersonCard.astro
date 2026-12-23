@@ -22,6 +22,11 @@ const displayedKeywords = canonicalTopics(keywords);
 const profile = headingLevel === 1;
 const showLinks = !compact && links.length > 0;
 const showTags = projects.length > 0 || displayedKeywords.length > 0;
+// the portrait links to the profile, except on the profile itself; the name is the link for keyboards and screen readers
+const href = personHref(person.id);
+const ownPage = Astro.url.pathname === href;
+const Portrait = ownPage ? "div" : "a";
+const portraitLink = ownPage ? {} : { href, tabindex: "-1", "aria-hidden": "true" } as const;
 ---
 
 <!-- the portrait is beside the name at every width. Full cards on phones: links and tags below the name, text below the portrait;
@@ -37,30 +42,36 @@ const showTags = projects.length > 0 || displayedKeywords.length > 0;
     <header class:list={["col-start-2 row-start-1 min-w-0", profile ? "space-y-2" : "space-y-1"]}>
         {profile ? (
             <h1 class="text-3xl font-bold leading-tight sm:text-4xl">
-                <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+                <a class="hover:underline underline-offset-4" href={href}>{name}</a>
             </h1>
         ) : headingLevel === 2 ? (
             <h2 class="text-lg font-bold">
-                <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+                <a class="hover:underline underline-offset-4" href={href}>{name}</a>
             </h2>
         ) : (
             <h3 class="text-lg font-bold">
-                <a class="hover:underline underline-offset-4" href={personHref(person.id)}>{name}</a>
+                <a class="hover:underline underline-offset-4" href={href}>{name}</a>
             </h3>
         )}
         <p class={profile ? "text-base text-slate-600" : "text-sm text-slate-500"}>{position}</p>
     </header>
     {image && (
-        <Image
-            src={image}
-            alt={`Portrait of ${name}`}
-            width={(profile ? 160 : 128) * 2}
-            height={(profile ? 160 : 128) * 2}
+        <Portrait
+            {...portraitLink}
             class:list={[
-                "col-start-1 row-start-1 row-span-2 shrink-0 rounded-full object-cover bg-slate-100",
+                "col-start-1 row-start-1 row-span-2 block shrink-0 rounded-full",
                 compact ? "size-28 sm:size-32" : profile ? "size-24 sm:size-40" : "size-20 sm:size-32",
+                { "transition-opacity hover:opacity-80": !ownPage },
             ]}
-        />
+        >
+            <Image
+                src={image}
+                alt={`Portrait of ${name}`}
+                width={(profile ? 160 : 128) * 2}
+                height={(profile ? 160 : 128) * 2}
+                class="size-full rounded-full object-cover bg-slate-100"
+            />
+        </Portrait>
     )}
     {(showLinks || showTags) && (
         <div class:list={["col-start-2 row-start-2 min-w-0", { "sm:col-start-1 sm:row-start-3": !compact }]}>
