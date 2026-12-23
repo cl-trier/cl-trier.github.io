@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { draftPaths } from "../../src/lib/drafts";
 
 const dist = path.resolve("dist");
 const SITE = "https://cl-trier.github.io";
@@ -67,6 +68,24 @@ test("the manifest can be installed from the site root", () => {
     const manifest = JSON.parse(readFileSync(path.join(dist, "site.webmanifest"), "utf8"));
     expect(manifest).toMatchObject({ start_url: "/", scope: "/", lang: "en" });
     expect(existsSync(path.join(dist, "favicon.ico"))).toBe(true);
+});
+
+test("the sitemap lists exactly the pages that may be indexed", () => {
+    const listed = [...readFileSync(path.join(dist, "sitemap-0.xml"), "utf8").matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]);
+    const indexable = htmlFiles(dist)
+        .filter((file) => !/<meta name="robots" content="noindex"/.test(readFileSync(file, "utf8")))
+        .map((file) => `${SITE}/${path.relative(dist, file).split(path.sep).join("/").replace(/index\.html$/, "")}`);
+    expect(listed.sort()).toEqual(indexable.sort());
+});
+
+test("draft pages are found by their frontmatter", ({}, testInfo) => {
+    const directory = testInfo.outputPath("pages");
+    mkdirSync(path.join(directory, "section"), { recursive: true });
+    writeFileSync(path.join(directory, "index.mdx"), "---\nmenuLabel: Home\n---\n");
+    writeFileSync(path.join(directory, "public.md"), "---\ndraft: false\n---\ndraft: true\n");
+    writeFileSync(path.join(directory, "section", "index.mdx"), "---\ndraft: true\n---\n");
+    writeFileSync(path.join(directory, "section", "page.md"), "---\ndraft: true\n---\n");
+    expect([...draftPaths(directory)].sort()).toEqual(["/section/", "/section/page/"]);
 });
 
 test.describe("feeds", () => {
