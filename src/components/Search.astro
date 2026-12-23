@@ -72,7 +72,8 @@ const hint = `Search ${new Intl.ListFormat("en").format(Object.values(SEARCH_TYP
                 close <kbd class="ml-1 hidden rounded-md border border-slate-300 bg-white px-1 font-mono text-xs sm:inline">esc</kbd>
             </button>
         </div>
-        <div class="grid grid-cols-2 gap-3 px-4 pb-3 sm:grid-cols-4 lg:p-0 lg:pb-4">
+        <!-- phones: hidden to leave the screen to the results, filters set by a link still apply and "clear" resets them -->
+        <div data-search-filters class="hidden grid-cols-4 gap-3 px-4 pb-3 sm:grid lg:p-0 lg:pb-4">
             <label class="flex min-w-0 flex-col gap-1 text-xs text-slate-600">
                 year
                 <select data-search-filter="year" aria-label="Filter by publication year" class="min-h-10 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-slate-300 bg-white px-3 py-2 pr-8 text-sm text-slate-900 shadow-sm outline-none hover:border-slate-400 focus:border-slate-700 focus:ring-2 focus:ring-slate-200">

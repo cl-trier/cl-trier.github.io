@@ -103,6 +103,22 @@ test("inner search is icon-only and remains clearly labelled at every size", asy
     }
 });
 
+test("filters are hidden on phones, where a filter set by the URL still applies and can be cleared", async ({ page }) => {
+    await page.setViewportSize({ width: 639, height: 844 });
+    await page.goto("/?year=2025");
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    const filters = dialog.locator("[data-search-filters]");
+    await expect(dialog).toBeVisible();
+    await expect(filters).toBeHidden();
+    await expect(dialog.locator("[data-search-item]").first()).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Clear search and filters" }).click();
+    await expect(dialog.locator("[data-search-item]")).toHaveCount(0);
+
+    await page.setViewportSize({ width: 640, height: 844 });
+    await expect(filters).toBeVisible();
+});
+
 test("cloned results retain logical headings and accessible highlights", async ({ page }) => {
     await page.goto("/?q=empirical");
     const results = page.locator("[data-search-results]");
