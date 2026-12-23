@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { projectHref } from "@lib/content";
+
+interface Props {
+    project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+---
+
+<a
+    class="inline-flex min-h-6 items-center rounded-full bg-slate-800 px-2 py-1 leading-tight font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+    href={projectHref(project.id)}
+>{project.data.shortTitle}</a>

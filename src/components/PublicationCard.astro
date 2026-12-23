@@ -1,8 +1,9 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getCollection, getEntry, render } from "astro:content";
-import { personHref, prettifyName, projectHref } from "@lib/content";
+import { personHref, prettifyName } from "@lib/content";
 import { canonicalTopics } from "@lib/search";
+import ProjectTag from "@components/ProjectTag.astro";
 import TopicTag from "@components/TopicTag.astro";
 
 interface Props {
@@ -62,12 +63,7 @@ const displayedTopics = canonicalTopics(topics);
     </div>
     {(projectEntry || displayedTopics.length > 0) && (
         <div class="flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600">
-            {projectEntry && (
-                <a
-                    class="inline-flex min-h-6 items-center rounded-full bg-slate-800 px-2 py-1 leading-tight font-medium text-white hover:bg-slate-700"
-                    href={projectHref(projectEntry.id)}
-                >{projectEntry.data.shortTitle}</a>
-            )}
+            {projectEntry && <ProjectTag project={projectEntry} />}
             {displayedTopics.length > 0 && (
                 <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Publication topics">
                     {displayedTopics.map((topic) => (
