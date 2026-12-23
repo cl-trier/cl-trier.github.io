@@ -5,6 +5,7 @@
     "parentOrganization": {"name": "Trier University", "url": "https://www.uni-trier.de/"},
     "footer": [
         {"label": "Impressum / Legal Notice", "url": "/legal/impressum/"},
-        {"label": "Datenschutzerklärung / Privacy Policy", "url": "/legal/datenschutz/"}
+        {"label": "Datenschutzerklärung / Privacy Policy", "url": "/legal/datenschutz/"},
+        {"label": "GitHub", "url": "https://github.com/cl-trier/cl-trier.github.io"}
     ]
 }
