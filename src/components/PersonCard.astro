@@ -76,7 +76,7 @@ const showTags = projects.length > 0 || displayedKeywords.length > 0;
                 </ul>
             )}
             {showTags && (
-                <div class:list={["flex flex-wrap items-start gap-x-2 gap-y-1.5 text-xs text-slate-600", { "pt-4": showLinks }]}>
+                <div class:list={["flex flex-col gap-y-1.5 text-xs text-slate-600", { "pt-4": showLinks }]}>
                     {projects.length > 0 && (
                         <ul class="flex flex-wrap gap-x-2 gap-y-1.5" aria-label="Person projects">
                             {projects.map((project) => (
