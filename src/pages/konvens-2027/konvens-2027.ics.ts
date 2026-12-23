@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { DATES, timeZoneName } from "@lib/konvens";
 
 export const prerender = true;
 
@@ -10,20 +11,22 @@ interface CalendarEvent {
     description?: string;
 }
 
+// "deadline" events end at 23:59 local time, given in their description
+const deadline = (date: string) => ({ start: date, description: `23:59 ${timeZoneName(date)} (Europe/Berlin)` });
+
 // All-day events (ISO dates, inclusive end) keep the file independent of time zones.
-// Keep in sync with src/content/pages/konvens-2027/dates.mdx (checked by tests/browser/site-metadata.spec.ts).
 const EVENTS: CalendarEvent[] = [
-    { id: "conference", summary: "KONVENS 2027", start: "2027-09-06", end: "2027-09-09", description: "Trier University" },
-    { id: "workshops-full", summary: "KONVENS 2027: Workshops, Tutorials, Shared Tasks (full day)", start: "2027-09-06" },
-    { id: "workshops-half", summary: "KONVENS 2027: Workshops, Tutorials, Shared Tasks (half day)", start: "2027-09-07" },
-    { id: "welcome", summary: "KONVENS 2027: Welcome Reception (19:00 CEST)", start: "2027-09-07" },
-    { id: "social", summary: "KONVENS 2027: Social Event (19:00 CEST)", start: "2027-09-08" },
-    { id: "proposals", summary: "KONVENS 2027 deadline: Workshop, Tutorial & Shared Task proposals", start: "2027-01-24", description: "23:59 CET (Europe/Berlin)" },
-    { id: "proposal-notification", summary: "KONVENS 2027: Proposal acceptance notification", start: "2027-02-15" },
-    { id: "paper-submission", summary: "KONVENS 2027 deadline: Conference paper submission", start: "2027-04-25", description: "23:59 CEST (Europe/Berlin)" },
-    { id: "paper-notification", summary: "KONVENS 2027: Paper acceptance notification", start: "2027-07-12" },
-    { id: "paper-camera-ready", summary: "KONVENS 2027 deadline: Paper camera-ready", start: "2027-07-25", description: "23:59 CEST (Europe/Berlin)" },
-    { id: "workshop-camera-ready", summary: "KONVENS 2027 deadline: Workshop & Shared Task camera-ready", start: "2027-08-01", description: "23:59 CEST (Europe/Berlin)" },
+    { id: "conference", summary: "KONVENS 2027", ...DATES.conference, description: "Trier University" },
+    { id: "workshops-full", summary: "KONVENS 2027: Workshops, Tutorials, Shared Tasks (full day)", start: DATES.workshops.start },
+    { id: "workshops-half", summary: "KONVENS 2027: Workshops, Tutorials, Shared Tasks (half day)", start: DATES.workshops.end },
+    { id: "welcome", summary: "KONVENS 2027: Welcome Reception (19:00 CEST)", start: DATES.welcome },
+    { id: "social", summary: "KONVENS 2027: Social Event (19:00 CEST)", start: DATES.social },
+    { id: "proposals", summary: "KONVENS 2027 deadline: Workshop, Tutorial & Shared Task proposals", ...deadline(DATES.proposals) },
+    { id: "proposal-notification", summary: "KONVENS 2027: Proposal acceptance notification", start: DATES.proposalNotification },
+    { id: "paper-submission", summary: "KONVENS 2027 deadline: Conference paper submission", ...deadline(DATES.paperSubmission) },
+    { id: "paper-notification", summary: "KONVENS 2027: Paper acceptance notification", start: DATES.paperNotification },
+    { id: "paper-camera-ready", summary: "KONVENS 2027 deadline: Paper camera-ready", ...deadline(DATES.paperCameraReady) },
+    { id: "workshop-camera-ready", summary: "KONVENS 2027 deadline: Workshop & Shared Task camera-ready", ...deadline(DATES.workshopCameraReady) },
 ];
 
 const compact = (date: string) => date.replaceAll("-", "");

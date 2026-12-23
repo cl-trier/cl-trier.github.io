@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { pageHref } from "@lib/content";
+import { fillDates } from "@lib/konvens";
 import { markdownToText } from "@lib/search";
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 const { page } = Astro.props;
 const { menuLabel, metaDescription } = page.data;
 const href = pageHref(page.id);
-const text = markdownToText(page.body ?? "");
+const text = markdownToText(fillDates(page.body ?? ""));
 ---
 
 <article class="not-prose flex flex-col gap-2">

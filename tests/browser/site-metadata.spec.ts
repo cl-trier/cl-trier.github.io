@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { draftPaths } from "../../src/lib/drafts";
+import { D, DATES } from "../../src/lib/konvens";
 
 const dist = path.resolve("dist");
 const SITE = "https://cl-trier.github.io";
@@ -98,6 +99,22 @@ test("the KONVENS calendar has the dates of the dates page", () => {
         .map(([, month, day, year]) => `${year}${String(months.indexOf(month) + 1).padStart(2, "0")}${day}`));
     expect(onPage.size).toBeGreaterThan(5);
     expect([...inCalendar].sort()).toEqual([...onPage].sort());
+});
+
+test("KONVENS page descriptions and search texts have the current dates", () => {
+    const description = (page: string) =>
+        metaContent(readFileSync(path.join(dist, "konvens-2027", page, "index.html"), "utf8"), "description");
+    // "Jan. 24 (Sun), 2027" → "Jan. 24, 2027"
+    expect(description("calls")).toContain(D.proposals.replace(/ \([^)]*\)/, ""));
+    const days = ({ start, end }: { start: string; end: string }) => [start, end].map((date) => date.slice(8));
+    const [workshopsStart, workshopsEnd] = days(DATES.workshops);
+    expect(description("calls")).toContain(`Sep. ${workshopsStart}–${workshopsEnd}, 2027`);
+    const [start, end] = days(DATES.conference).map(Number);
+    for (const page of ["", "dates"]) expect(description(page)).toContain(`Sep. ${start}–${end}, 2027`);
+
+    const search = readFileSync(path.join(dist, "search-index.json"), "utf8");
+    expect(search).toContain(D.paperSubmission);
+    expect(search).not.toContain("{D.");
 });
 
 test.describe("feeds", () => {

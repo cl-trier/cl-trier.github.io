@@ -5,10 +5,11 @@ metaDescription: "KONVENS 2027 invites proposals for workshops, tutorials, and s
 ---
 
 import QuickNav from "@components/QuickNav.astro";
+import { D } from "@lib/konvens";
 
 # Call for Workshop, Tutorial, and Shared Task Proposals
 
-KONVENS 2027 invites proposals for **workshops**, **tutorials**, and [**GermEval shared tasks**](#germeval-shared-tasks) to be held at Trier University on Sep. 06 (Mon) and Sep. 07 (Tue), 2027, ahead of the main conference. We welcome proposals from all areas of computational linguistics and natural language processing. Proposals that connect to this year's theme, *Linguistic Diversity in a World of Synthetic Text*, are particularly encouraged.
+KONVENS 2027 invites proposals for **workshops**, **tutorials**, and [**GermEval shared tasks**](#germeval-shared-tasks) to be held at Trier University on {D.workshopsFullShort} and {D.workshopsHalf}, ahead of the main conference. We welcome proposals from all areas of computational linguistics and natural language processing. Proposals that connect to this year's theme, *Linguistic Diversity in a World of Synthetic Text*, are particularly encouraged.
 
 <QuickNav />
 
@@ -28,7 +29,7 @@ Language models now produce synthetic text at unprecedented scale, and this text
 
 ## Workshops
 
-Workshops offer a venue to discuss a focused research topic in depth, to bring together a specific community, or to explore emerging directions. Workshops can be held as **full-day** or **half-day** events. We currently plan full-day events for Sep. 06 (Mon) and half-day events for Sep. 07 (Tue), 2027. The final schedule will depend on the accepted proposals. Workshop organizers are responsible for their own call for papers, reviewing, and program. Accepted workshop papers will be due by the workshop camera-ready deadline listed under [Dates & Deadlines](/konvens-2027/dates/).
+Workshops offer a venue to discuss a focused research topic in depth, to bring together a specific community, or to explore emerging directions. Workshops can be held as **full-day** or **half-day** events. We currently plan full-day events for {D.workshopsFullShort} and half-day events for {D.workshopsHalf}. The final schedule will depend on the accepted proposals. Workshop organizers are responsible for their own call for papers, reviewing, and program. Accepted workshop papers will be due by the workshop camera-ready deadline listed under [Dates & Deadlines](/konvens-2027/dates/).
 
 Workshops may publish their proceedings as a volume of the KONVENS 2027 proceedings in the [ACL Anthology](https://aclanthology.org/). Organizers who choose this option agree to:
 
@@ -71,9 +72,9 @@ Tutorials offer an introduction to established or emerging methods, resources, o
 
 ## GermEval Shared Tasks
 
-We are now accepting proposals for GermEval 2027 shared tasks. Proposals can be submitted at any time until the proposal deadline on Jan. 24 (Sun), 2027.
+We are now accepting proposals for GermEval 2027 shared tasks. Proposals can be submitted at any time until the proposal deadline on {D.proposals}.
 
-GermEval is a series of shared task evaluation campaigns that focus on Natural Language Processing for the German language and has been running since 2014, traditionally co-located with KONVENS. Shared task organizers are responsible for providing data, evaluation, and baselines, for running the task, for collecting and reviewing system description papers, and for presenting the results at KONVENS 2027 on Sep. 06 (Mon) or Sep. 07 (Tue), 2027.
+GermEval is a series of shared task evaluation campaigns that focus on Natural Language Processing for the German language and has been running since 2014, traditionally co-located with KONVENS. Shared task organizers are responsible for providing data, evaluation, and baselines, for running the task, for collecting and reviewing system description papers, and for presenting the results at KONVENS 2027 on {D.workshopsFullShort} or {D.workshopsHalf}.
 
 System description papers will be published in the KONVENS 2027 proceedings, as in previous years. Individual participants may still submit non-archival papers or contribute a system without a paper.
 
@@ -112,7 +113,7 @@ In addition to the proposal, please fill in the detailed questionnaire available
 5. Planned timeline (data release, evaluation period, system description papers, reviewing), compatible with the KONVENS 2027 deadlines.
 6. Names, affiliations, short bios, and contact information of all organizers, with one designated contact person.
 
-Proposals should be submitted by Jan. 24 (Sun), 2027, via email to [konvens@uni-trier.de](mailto:konvens@uni-trier.de).
+Proposals should be submitted by {D.proposals}, via email to [konvens@uni-trier.de](mailto:konvens@uni-trier.de).
 
 ### GermEval Tentative Schedule
 
@@ -120,15 +121,15 @@ While fixing the exact timeline for the shared task is up to the task organizers
 
 | GermEval Shared Tasks | Dates |
 | :--- | :--- |
-| **Proposal Deadline** | Jan. 24 (Sun), 2027 |
-| **Acceptance Notification** | Feb. 15 (Mon), 2027 |
+| **Proposal Deadline** | {D.proposals} |
+| **Acceptance Notification** | {D.proposalNotification} |
 | **Trial Data Ready** (suggested) | Feb. 28 (Sun), 2027 |
 | **Training Data Ready** (suggested) | Mar. 15 (Mon), 2027 |
 | **Test Data Ready** (suggested) | Apr. 18 (Sun), 2027 |
 | **Evaluation Start** (suggested) | May 16 (Sun), 2027 |
 | **Evaluation End** (suggested) | May 31 (Mon), 2027 |
 | **Paper Submission Deadline** (suggested) | Jul. 01 (Thu), 2027 |
-| **Camera-Ready Deadline** | Aug. 01 (Sun), 2027 |
+| **Camera-Ready Deadline** | {D.workshopCameraReady} |
 
 ---
 
@@ -148,10 +149,10 @@ All deadlines are at 23:59 Central European Time (Europe/Berlin): CET (UTC+01:00
 
 | Workshops, Tutorials, Shared Tasks | Dates |
 | :--- | :--- |
-| **Proposal Deadline** | Jan. 24 (Sun), 2027 |
-| **Acceptance Notification** | Feb. 15 (Mon), 2027 |
-| **Workshop & Shared Task Camera-Ready Deadline** | Aug. 01 (Sun), 2027 |
-| **Event Dates** | *full day:* Sep. 06 (Mon), 2027 <br /> *half day:* Sep. 07 (Tue), 2027 |
+| **Proposal Deadline** | {D.proposals} |
+| **Acceptance Notification** | {D.proposalNotification} |
+| **Workshop & Shared Task Camera-Ready Deadline** | {D.workshopCameraReady} |
+| **Event Dates** | *full day:* {D.workshopsFull} <br /> *half day:* {D.workshopsHalf} |
 
 ## Submission
 

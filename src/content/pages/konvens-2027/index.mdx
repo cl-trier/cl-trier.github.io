@@ -9,6 +9,7 @@ metaDescription: "KONVENS 2027, the Conference on Natural Language Processing, t
 import AsciiParrot from "@components/AsciiParrot.astro";
 import Banner from "@components/Banner.astro";
 import Gallery from "@components/Gallery.astro";
+import { D } from "@lib/konvens";
 import welcomeLectureHall from "./assets/konvens-2026--welcome-lecture-hall.webp";
 import philoturmPerspective from "./assets/konvens-2026--philoturm-perspective.webp";
 import largeContainerShip from "./assets/konvens-2026--large-container-ship.webp";
@@ -17,7 +18,7 @@ import nachtsWach from "./assets/konvens-2026--nachts-wach.webp";
 
 <h1 class="sr-only">KONVENS 2027</h1>
 
-<AsciiParrot info={["KONVENS 2027", "", "Sep. 06-09, 2027", "", "Trier University"]} />
+<AsciiParrot info={["KONVENS 2027", "", D.conferenceShort, "", "Trier University"]} />
 
 <div class="mt-6 text-sm leading-relaxed text-slate-600 italic">
   The stochastic parrot 🦜 ([Bender et al., 2021](https://doi.org/10.1145/3442188.3445922)):<br class="hidden md:inline" />
@@ -66,7 +67,7 @@ Do you have questions, ideas, or suggestions for KONVENS 2027? We would love to 
 
 ## Practical information
 
-KONVENS 2027 takes place **September 6–9, 2027 at Trier University in Trier, Germany**. Workshops, tutorials, and shared tasks are planned for September 6–7; the main conference runs September 7–9. See [Dates & Deadlines](/konvens-2027/dates/) for the current timeline.
+KONVENS 2027 takes place **{D.conferenceLong} at Trier University in Trier, Germany**. Workshops, tutorials, and shared tasks are planned for {D.workshopsLong}; the main conference runs {D.mainLong}. See [Dates & Deadlines](/konvens-2027/dates/) for the current timeline.
 
 - **Exact venue and accessibility:** *To be announced.* Building, room, and accessibility details will be published when confirmed.
 - **Travel and accommodation:** *To be announced.*
