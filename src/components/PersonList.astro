@@ -21,7 +21,7 @@ const projects = showProjects ? await getProjects() : [];
 {persons.length > 0 && (
     <>
         <slot />
-        <ul class:list={["not-prose my-8", compact ? "grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2" : "flex flex-col gap-12"]}>
+        <ul class:list={["not-prose my-8", compact ? "grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2" : "flex flex-col gap-12"]}>
             {persons.map((person) => (
                 <li>
                     <PersonCard
