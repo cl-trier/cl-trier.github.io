@@ -157,6 +157,25 @@ const menus = groups.filter((group) => group.length > 0);
                     if (event.matches) setMenuOpen(false);
                 });
                 document.addEventListener("site-search-open", () => setMenuOpen(false));
+
+                // desktop sub menus open on hover and focus (css); escape hides them until the pointer or focus returns
+                const dropdowns = document.querySelectorAll<HTMLElement>('[data-nav-dropdown="true"]');
+                dropdowns.forEach((dropdown) => {
+                    const restore = () => dropdown.removeAttribute("data-dismissed");
+                    dropdown.addEventListener("pointerenter", restore);
+                    dropdown.addEventListener("focusout", (event) => {
+                        if (!(event.relatedTarget instanceof Node && dropdown.contains(event.relatedTarget))) restore();
+                    });
+                });
+                document.addEventListener("keydown", (event) => {
+                    if (event.key !== "Escape") return;
+                    dropdowns.forEach((dropdown) => {
+                        if (!dropdown.matches(":hover, :focus-within")) return;
+                        // keep the focus in the menu bar when it was on an item that is now hidden
+                        if (dropdown.querySelector("ul")?.contains(document.activeElement)) dropdown.querySelector("a")?.focus();
+                        dropdown.setAttribute("data-dismissed", "");
+                    });
+                });
             </script>
         </div>
     </div>

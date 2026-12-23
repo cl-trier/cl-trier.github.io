@@ -54,7 +54,7 @@ const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(
                     <dt data-search-ignore>Contact</dt>
                     <dd>
                         {person
-                            ? <a class="underline underline-offset-4" href={personHref(person.id)}>{person.data.name}</a>
+                            ? <a class="inline-block py-0.5 underline underline-offset-4" href={personHref(person.id)}>{person.data.name}</a>
                             : contact.id}
                     </dd>
                 </dl>
@@ -74,7 +74,7 @@ const period = `${formatMonth(duration.start)} – ${duration.end ? formatMonth(
             <ul class="flex flex-wrap gap-4 text-sm">
                 {resources.map((resource) => (
                     <li>
-                        <a class="underline underline-offset-4 hover:text-slate-500" href={resource.url}>
+                        <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={resource.url}>
                             <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{resource.type}</span>
                             {resource.label}
                         </a>

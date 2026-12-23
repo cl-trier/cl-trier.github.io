@@ -35,7 +35,9 @@ test("flagship venue preference excludes LREC and workshops", () => {
 });
 
 async function expectNoAxeViolations(page: Page) {
-    const results = await new AxeBuilder({ page }).withTags(accessibilityTags).analyze();
+    const results = await new AxeBuilder({ page }).withTags(accessibilityTags)
+        .options({ rules: { "target-size": { enabled: true } } }) // WCAG 2.2, off by default in axe
+        .analyze();
     const message = results.violations
         .map(({ id, impact, description, nodes }) =>
             `${id} (${impact}): ${description}\n${nodes.map(({ target }) => `  ${target.join(", ")}`).join("\n")}`,
@@ -314,6 +316,59 @@ test.describe("Accessibility", () => {
             await expectNoAxeViolations(page);
         });
     }
+});
+
+test("a skip link leads past the navigation", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest("main")))).toBe(true);
+
+    await page.goto("/legal/impressum/");
+    await expect(page.locator("[data-skip-link]")).toHaveText("Zum Inhalt springen");
+});
+
+test("desktop sub menus close with Escape and open again", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const dropdown = page.locator('[data-nav-dropdown="true"]').first();
+    const parent = dropdown.locator("a").first();
+    const submenu = dropdown.locator("ul");
+
+    await parent.hover();
+    await expect(submenu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(submenu).toBeHidden();
+    await page.mouse.move(5, 700);
+    await parent.hover();
+    await expect(submenu).toBeVisible();
+    await page.mouse.move(5, 700);
+    await expect(submenu).toBeHidden();
+
+    await parent.focus();
+    await page.keyboard.press("Tab");
+    await expect(submenu.locator("a").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(submenu).toBeHidden();
+    await expect(parent).toBeFocused();
+    // the closed menu is skipped, and opens again once the focus returns
+    await page.keyboard.press("Tab");
+    await expect(submenu).toBeHidden();
+    await page.keyboard.press("Shift+Tab");
+    await expect(submenu).toBeVisible();
+});
+
+test("scrolling is only animated without a reduced-motion preference", async ({ page }) => {
+    const behavior = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    expect(await behavior()).toBe("smooth");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await behavior()).toBe("auto");
 });
 
 test("mobile navigation works with the keyboard", async ({ page }) => {

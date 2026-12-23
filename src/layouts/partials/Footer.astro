@@ -5,7 +5,7 @@ import CONFIG from "@content/site/config.json";
     <nav class="flex justify-center">
         <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-center">
             {CONFIG.footer.map((item) => (
-                <li class="text-sm text-slate-500"><a href={item.url}>{item.label}</a></li>
+                <li class="text-sm text-slate-500"><a class="inline-block py-1 hover:underline underline-offset-4" href={item.url}>{item.label}</a></li>
             ))}
         </ul>
     </nav>

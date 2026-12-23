@@ -60,7 +60,7 @@ const profile = headingLevel === 1;
                     <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
                         {projects.map((project) => (
                             <li>
-                                <a class="underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
+                                <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
                                     {project.data.shortTitle}
                                 </a>
                             </li>
@@ -72,7 +72,7 @@ const profile = headingLevel === 1;
                 <ul class="flex flex-wrap gap-4 text-sm">
                     {links.map((link) => (
                         <li>
-                            <a class="underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                            <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
                                 {link.label}
                             </a>
                         </li>
@@ -105,7 +105,7 @@ const profile = headingLevel === 1;
                     <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Person projects">
                         {projects.map((project) => (
                             <li>
-                                <a class="underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
+                                <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={projectHref(project.id)}>
                                     {project.data.shortTitle}
                                 </a>
                             </li>
@@ -124,7 +124,7 @@ const profile = headingLevel === 1;
                 <ul class="flex flex-wrap gap-4 text-sm">
                     {links.map((link) => (
                         <li>
-                            <a class="underline underline-offset-4 hover:text-slate-500" href={link.url}>
+                            <a class="inline-block py-0.5 underline underline-offset-4 hover:text-slate-500" href={link.url}>
                                 {link.label}
                             </a>
                         </li>

@@ -18,10 +18,15 @@ const { title, description = "", noindex = false, lang = "en" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang} class="scroll-smooth">
+<html lang={lang} class="motion-safe:scroll-smooth">
     <DataHtmlHead title={title} description={description} noindex={noindex} lang={lang} />
 
     <body>
+        <a
+            href="#page-top"
+            data-skip-link
+            class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-slate-900 focus:px-4 focus:py-3 focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-slate-700"
+        >{lang === "de" ? "Zum Inhalt springen" : "Skip to main content"}</a>
         <Navbar />
         <main id="page-top" class="min-h-[60vh] flex flex-col my-8 sm:my-12">
             <slot />
